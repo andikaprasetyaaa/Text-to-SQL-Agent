@@ -1,7 +1,7 @@
 .PHONY: help setup lint format typecheck test check package package-dataset \
-        ingest validate eda fase1 preprocess fase2 fase3 \
+        ingest validate eda fase1 preprocess fase2 fase3 build-ood serve \
         colab-usage colab-sessions colab-new colab-drivemount colab-upload colab-upload-dataset \
-        colab-check colab-bootstrap colab-sft colab-grpo colab-export colab-smoke \
+        colab-check colab-bootstrap colab-bakeoff colab-sft colab-grpo colab-eval colab-export colab-smoke \
         colab-log colab-stop
 
 UV ?= uv
@@ -88,6 +88,12 @@ fase2: preprocess
 fase3:
 	$(UV) run t2s verify-gold-reward
 
+build-ood:
+	$(UV) run t2s build-ood-benchmark
+
+serve:
+	$(UV) run t2s serve --host 127.0.0.1 --port 8000
+
 colab-usage:
 	$(COLAB) usage
 
@@ -127,6 +133,18 @@ colab-bootstrap: colab-upload
 	@set -e; \
 	trap 'rc=$$?; if [ $$rc -ne 0 ]; then echo "[SAFEGUARD] colab-bootstrap failed (rc=$$rc); stopping session $(SESSION)"; $(COLAB) log -s "$(SESSION)" -o "reports/colab_session_bootstrap_failed.md" || true; $(COLAB) stop -s "$(SESSION)" || true; fi; exit $$rc' EXIT; \
 	$(COLAB) exec -s "$(SESSION)" -f scripts/colab/bootstrap.py --timeout "$(EXEC_TIMEOUT)"
+
+colab-bakeoff:
+	@set -e; \
+	trap 'rc=$$?; if [ $$rc -ne 0 ]; then echo "[SAFEGUARD] colab-bakeoff failed (rc=$$rc); saving log & stopping session $(SESSION)"; $(COLAB) log -s "$(SESSION)" -o "reports/colab_session_bakeoff_failed.md" || true; $(COLAB) stop -s "$(SESSION)" || true; fi; exit $$rc' EXIT; \
+	$(COLAB) exec -s "$(SESSION)" -f scripts/colab/run_bakeoff.py --timeout "$(EXEC_TIMEOUT)"; \
+	$(COLAB) log -s "$(SESSION)" -o "reports/colab_session_bakeoff.md"
+
+colab-eval:
+	@set -e; \
+	trap 'rc=$$?; if [ $$rc -ne 0 ]; then echo "[SAFEGUARD] colab-eval failed (rc=$$rc); saving log & stopping session $(SESSION)"; $(COLAB) log -s "$(SESSION)" -o "reports/colab_session_eval_failed.md" || true; $(COLAB) stop -s "$(SESSION)" || true; fi; exit $$rc' EXIT; \
+	$(COLAB) exec -s "$(SESSION)" -f scripts/colab/run_eval_final.py --timeout "$(EXEC_TIMEOUT)"; \
+	$(COLAB) log -s "$(SESSION)" -o "reports/colab_session_eval.md"
 
 colab-sft:
 	@set -e; \

@@ -9,12 +9,14 @@ import typer
 from rich.console import Console
 
 from t2s import __version__
+from t2s.agent.pipeline import HuggingFaceSqlBackend, Text2SqlAgent
 from t2s.agent.prompts import format_sft_target
 from t2s.config import load_data_config, load_eval_config, load_project_config
 from t2s.data.eda import run_eda
 from t2s.data.ingest import ingest_datasets
 from t2s.data.preprocess import run_preprocessing
 from t2s.data.validate import audit_and_validate_dataset
+from t2s.evaluation.ood_benchmark import build_ood_benchmark
 from t2s.logging import configure_logging, get_git_commit
 from t2s.rewards.execution_reward import score_completion
 from t2s.sql.compare import GoldExecutionCache
@@ -202,6 +204,94 @@ def verify_gold_reward(
         f"[green]OK[/green] Gold vs gold = 1.0 on {passed}/{len(rows)} (100.00%) GRPO rows | "
         f"cached {len(cache)} unique gold queries -> {cache_out}"
     )
+
+
+@app.command("build-ood-benchmark")
+def build_ood_cmd(
+    output_dir: Annotated[
+        Path,
+        typer.Option("--output-dir", help="Output directory for OOD SQLite DB and 50-row Parquet."),
+    ] = Path("data/ood"),
+) -> None:
+    """Build the 50-question non-Spider Indonesian SQLite benchmark (PRD §12)."""
+    configure_logging()
+    sqlite_root, rows = build_ood_benchmark(output_dir)
+    console.print(
+        f"[green]OK[/green] Built OOD benchmark ({len(rows)} questions) -> "
+        f"{output_dir / 'ood_50.parquet'} | SQLite: {sqlite_root}"
+    )
+
+
+@app.command()
+def query(
+    db_id: Annotated[str, typer.Option("--db-id", help="Registered SQLite database identifier.")],
+    question: Annotated[str, typer.Option("--question", "-q", help="Pertanyaan Bahasa Indonesia.")],
+    model_dir: Annotated[
+        str,
+        typer.Option("--model-dir", help="Local adapter/merged directory or HuggingFace repo ID."),
+    ],
+    sqlite_dir: Annotated[
+        Path,
+        typer.Option("--sqlite-dir", help="Root directory containing <db_id>/<db_id>.sqlite."),
+    ] = Path("data/raw/spider/database"),
+    max_repairs: Annotated[
+        int,
+        typer.Option("--max-repairs", help="Maximum self-repair retries on SQL error (PRD §9.1)."),
+    ] = 2,
+    load_in_4bit: Annotated[
+        bool,
+        typer.Option("--4bit/--no-4bit", help="Load model in 4-bit quantization when supported."),
+    ] = True,
+) -> None:
+    """Run one end-to-end Text-to-SQL agent query from the command line (PRD §9.1)."""
+    from rich.table import Table
+
+    configure_logging()
+    eval_cfg = load_eval_config()
+    backend = HuggingFaceSqlBackend.from_pretrained(model_dir, load_in_4bit=load_in_4bit)
+    agent = Text2SqlAgent(backend=backend, sqlite_dir=sqlite_dir, eval_cfg=eval_cfg)
+    resp = agent.query(question=question, db_id=db_id, max_repair_attempts=max_repairs)
+
+    console.print(f"[bold]SQL[/bold]: {resp.sql or '(none)'}")
+    if resp.ok and resp.columns:
+        tbl = Table(title=f"Hasil ({len(resp.rows)} baris)")
+        for col in resp.columns:
+            tbl.add_column(col)
+        for row in resp.rows[:20]:
+            tbl.add_row(*[("NULL" if v is None else str(v)) for v in row])
+        console.print(tbl)
+    console.print(f"[bold]Ringkasan[/bold]: {resp.summary_id}")
+    console.print(
+        f"[dim]status={'ok' if resp.ok else 'error'} | "
+        f"repairs={resp.repair_attempts_used} | latency={resp.total_latency_ms:.1f} ms[/dim]"
+    )
+    if not resp.ok:
+        raise typer.Exit(code=1)
+
+
+@app.command()
+def serve(
+    host: Annotated[str, typer.Option("--host", help="Bind host.")] = "127.0.0.1",
+    port: Annotated[int, typer.Option("--port", help="Bind port.")] = 8000,
+    model_dir: Annotated[
+        str | None,
+        typer.Option("--model-dir", help="Optional adapter/merged path (sets T2S_MODEL_DIR)."),
+    ] = None,
+    sqlite_dir: Annotated[
+        Path | None,
+        typer.Option("--sqlite-dir", help="Optional SQLite root (sets T2S_SQLITE_DIR)."),
+    ] = None,
+) -> None:
+    """Start the FastAPI inference server exposing GET /health and POST /query (PRD §9.1)."""
+    import os
+
+    import uvicorn
+
+    if model_dir:
+        os.environ["T2S_MODEL_DIR"] = model_dir
+    if sqlite_dir:
+        os.environ["T2S_SQLITE_DIR"] = str(sqlite_dir)
+    uvicorn.run("t2s.api.app:app", host=host, port=port, reload=False)
 
 
 if __name__ == "__main__":
