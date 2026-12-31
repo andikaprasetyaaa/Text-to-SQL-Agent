@@ -28,3 +28,6 @@ Terverifikasi langsung melalui `colab <command> --help` di WSL2 Debian (`google-
   - **ADC (`--auth=adc`)**: memakai `gcloud auth application-default login --scopes=openid,https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/userinfo.email,https://www.googleapis.com/auth/colaboratory`.
 - Jangan tertukar dengan `colab auth -s <name>`: subcommand `colab auth` adalah untuk kredensial GCP di dalam VM remote (BigQuery/GCS), bukan login CLI lokal.
 - `colab drivemount -s <name>` bersifat interaktif TTY dan harus dijalankan oleh manusia di terminal WSL.
+- **WSL2 Debian minimal (headless)**:
+  - Pasang dengan `uv tool install --python 3.12 --with keyrings.alt google-colab-cli` dan konfigurasi `~/.config/python_keyring/keyringrc.cfg` (`chmod 600`) ke `keyrings.alt.file.PlaintextKeyring` agar token OAuth2 tersimpan antar perintah (tanpa ini, `keyring.backends.fail.Keyring` menyebabkan login berulang).
+  - Bila `/etc/ssl/certs/ca-certificates.crt` belum ada, `Makefile` mengekspor `SSL_CERT_FILE` dan `REQUESTS_CA_BUNDLE` ke `certifi.where()` secara otomatis.
