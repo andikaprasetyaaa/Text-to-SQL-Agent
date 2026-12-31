@@ -159,6 +159,7 @@ def verify_reload_from_drive(
     import gc
 
     import torch
+    import unsloth  # noqa: F401 - must precede transformers/peft
     from unsloth import FastLanguageModel
 
     logger.info(

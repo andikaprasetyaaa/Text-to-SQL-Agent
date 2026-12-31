@@ -43,6 +43,7 @@ def run_grpo_training(
 ) -> dict[str, Any]:
     """Continue online GRPO from SFT adapter using TRL GRPOTrainer and execution reward."""
     import torch
+    import unsloth  # noqa: F401 - must precede trl/transformers/peft
     from datasets import Dataset
     from trl import GRPOConfig as TrlGrpoConfig
     from trl import GRPOTrainer

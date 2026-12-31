@@ -104,6 +104,7 @@ def run_sft_training(
 ) -> dict[str, Any]:
     """Run SFT with Unsloth + TRL SFTTrainer, Drive checkpointing, and MLflow logging."""
     import torch
+    import unsloth  # noqa: F401 - must precede trl/transformers/peft
     from datasets import Dataset
     from trl import SFTConfig as TrlSftConfig
     from trl import SFTTrainer

@@ -114,7 +114,8 @@ colab-smoke: colab-upload colab-upload-dataset
 	$(COLAB) exec -s "$(SESSION)" -f scripts/colab/run_sft.py --timeout "$(EXEC_TIMEOUT)" --env T2S_SMOKE=1 --env T2S_MAX_STEPS=4 --env T2S_SAVE_STEPS=2 --env T2S_RESUME=1; \
 	$(COLAB) exec -s "$(SESSION)" -f scripts/colab/run_grpo.py --timeout "$(EXEC_TIMEOUT)" --env T2S_SMOKE=1 --env T2S_MAX_STEPS=2 --env T2S_SAVE_STEPS=2; \
 	$(COLAB) exec -s "$(SESSION)" -f scripts/colab/run_export.py --timeout "$(EXEC_TIMEOUT)" --env T2S_SMOKE=1; \
-	$(COLAB) log -s "$(SESSION)" -o "reports/colab_session_smoke.md"
+	$(COLAB) log -s "$(SESSION)" -o "reports/colab_session_smoke.md"; \
+	$(COLAB) stop -s "$(SESSION)"
 
 colab-check: colab-upload
 	@set -e; \

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import os
 import shutil
 import subprocess
@@ -46,37 +47,47 @@ def _install_colab_deps(workspace: Path) -> None:
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", *core_deps], check=True)
 
     if os.environ.get("T2S_INSTALL_TRAIN_DEPS", "1") == "1":
-        print("Installing Unsloth + TRL + PEFT + BitsAndBytes for Colab GPU runtime...")
-        subprocess.run(
-            [
-                sys.executable,
-                "-m",
-                "pip",
-                "install",
-                "-q",
-                "--no-deps",
-                "unsloth",
-                "unsloth_zoo",
-            ],
-            check=False,
+        already_installed = all(
+            importlib.util.find_spec(pkg) is not None
+            for pkg in ("unsloth", "trl", "peft", "accelerate", "datasets", "bitsandbytes")
         )
-        subprocess.run(
-            [
-                sys.executable,
-                "-m",
-                "pip",
-                "install",
-                "-q",
-                "unsloth",
-                "trl",
-                "peft",
-                "accelerate",
-                "datasets",
-                "bitsandbytes",
-            ],
-            check=True,
-        )
-        if os.environ.get("T2S_INSTALL_VLLM", "0") == "1":
+        if already_installed and os.environ.get("T2S_FORCE_REINSTALL", "0") != "1":
+            print("Unsloth + TRL GPU training stack already installed; skipping pip reinstall.")
+        else:
+            print("Installing Unsloth + TRL + PEFT + BitsAndBytes for Colab GPU runtime...")
+            subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "pip",
+                    "install",
+                    "-q",
+                    "--no-deps",
+                    "unsloth",
+                    "unsloth_zoo",
+                ],
+                check=False,
+            )
+            subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "pip",
+                    "install",
+                    "-q",
+                    "unsloth",
+                    "trl",
+                    "peft",
+                    "accelerate",
+                    "datasets",
+                    "bitsandbytes",
+                ],
+                check=True,
+            )
+        if (
+            os.environ.get("T2S_INSTALL_VLLM", "0") == "1"
+            and importlib.util.find_spec("vllm") is None
+        ):
             subprocess.run([sys.executable, "-m", "pip", "install", "-q", "vllm"], check=True)
 
 

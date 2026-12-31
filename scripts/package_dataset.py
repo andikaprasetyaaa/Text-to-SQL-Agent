@@ -38,6 +38,11 @@ def main() -> None:
     cfg = load_data_config(Path("configs/data.yaml"))
     repo_root = Path.cwd()
     out = repo_root / "dist" / f"dataset_{cfg.dataset_version}.tar.gz"
+    meta_file = repo_root / "data" / "processed" / cfg.dataset_version / "metadata.json"
+    if out.is_file() and meta_file.is_file() and out.stat().st_mtime >= meta_file.stat().st_mtime:
+        size_mb = out.stat().st_size / (1024**2)
+        print(f"Up to date: {out} ({size_mb:.1f} MiB)")
+        return
     n_files = build_dataset_bundle(repo_root, cfg.dataset_version, out)
     size_mb = out.stat().st_size / (1024**2)
     print(f"Created {out} ({n_files} files, {size_mb:.1f} MiB)")
