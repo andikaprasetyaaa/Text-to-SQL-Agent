@@ -176,7 +176,7 @@ def run_sft_training(
         learning_rate=sft_cfg.training.learning_rate,
         num_train_epochs=float(sft_cfg.training.num_train_epochs),
         max_steps=max_steps if max_steps is not None else -1,
-        warmup_ratio=sft_cfg.training.warmup_ratio,
+        warmup_steps=sft_cfg.training.warmup_ratio,
         lr_scheduler_type=sft_cfg.training.lr_scheduler_type,
         optim=sft_cfg.training.optim,
         weight_decay=sft_cfg.training.weight_decay,
