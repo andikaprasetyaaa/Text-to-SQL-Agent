@@ -6,6 +6,7 @@ import tarfile
 from pathlib import Path
 
 import pytest
+from scripts.colab.bootstrap import extract_archive
 from scripts.package import build_package
 
 
@@ -36,6 +37,12 @@ def test_build_package_excludes_data_and_secrets(tmp_path: Path) -> None:
 
     with tarfile.open(out_tar, "r:gz") as tar:
         assert set(tar.getnames()) == set(members)
+
+    extracted_dir = tmp_path / "extracted"
+    extract_archive(out_tar, extracted_dir)
+    assert (extracted_dir / "pyproject.toml").is_file()
+    assert (extracted_dir / "configs" / "data.yaml").is_file()
+    assert (extracted_dir / "src" / "t2s" / "__init__.py").is_file()
 
 
 def test_build_package_blocks_hf_token_in_source(tmp_path: Path) -> None:
