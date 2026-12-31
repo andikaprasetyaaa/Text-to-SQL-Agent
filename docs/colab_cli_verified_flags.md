@@ -31,3 +31,6 @@ Terverifikasi langsung melalui `colab <command> --help` di WSL2 Debian (`google-
 - **WSL2 Debian minimal (headless)**:
   - Pasang dengan `uv tool install --python 3.12 --with keyrings.alt google-colab-cli` dan konfigurasi `~/.config/python_keyring/keyringrc.cfg` (`chmod 600`) ke `keyrings.alt.file.PlaintextKeyring` agar token OAuth2 tersimpan antar perintah (tanpa ini, `keyring.backends.fail.Keyring` menyebabkan login berulang).
   - Bila `/etc/ssl/certs/ca-certificates.crt` belum ada, `Makefile` mengekspor `SSL_CERT_FILE` dan `REQUESTS_CA_BUNDLE` ke `certifi.where()` secara otomatis.
+- **Catatan Kapasitas GPU (Fase 0)**:
+  - Akun Colab Pro terverifikasi mendukung `eligibleGpus: ["G4", "A100", "L4", "T4"]` (`H100` tidak tersedia di tier ini).
+  - Bila `colab new --gpu A100` atau `L4` mengembalikan HTTP `503` pada `POST /tun/m/assign` (kapasitas sementara penuh atau ToS tier baru di web UI), hindari loop retry agresif; uji `T4` atau buka `https://colab.research.google.com/` sekali di browser untuk mengecek ketersediaan `A100`/`L4`.

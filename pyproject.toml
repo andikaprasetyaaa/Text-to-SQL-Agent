@@ -7,7 +7,7 @@ name = "text2sql-id"
 version = "0.1.0"
 description = "Text-to-SQL Agent Bahasa Indonesia trained with SFT and GRPO execution rewards"
 readme = "README.md"
-requires-python = ">=3.11,<3.13"
+requires-python = ">=3.11,<3.14"
 dependencies = [
     "fastapi",
     "httpx",

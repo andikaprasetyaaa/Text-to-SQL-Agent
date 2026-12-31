@@ -13,10 +13,11 @@ LOG_OUT ?= reports/colab_session.md
 ifneq ($(wildcard /proc/sys/fs/binfmt_misc/WSLInterop),)
 export UV_PROJECT_ENVIRONMENT ?= $(HOME)/.venvs/text2sql-id
 ifeq ($(wildcard /etc/ssl/certs/ca-certificates.crt),)
-CERTIFI_CA := $(shell head -n 1 "$$(command -v $(COLAB) 2>/dev/null)" 2>/dev/null | sed 's/^\#!//' | xargs -r -I{} {} -c "import certifi; print(certifi.where())" 2>/dev/null)
+CERTIFI_CA := $(firstword $(wildcard $(HOME)/.local/share/uv/tools/google-colab-cli/lib/python*/site-packages/certifi/cacert.pem))
 ifneq ($(CERTIFI_CA),)
 export SSL_CERT_FILE ?= $(CERTIFI_CA)
 export REQUESTS_CA_BUNDLE ?= $(CERTIFI_CA)
+export WEBSOCKET_CLIENT_CA_BUNDLE ?= $(CERTIFI_CA)
 endif
 endif
 endif
