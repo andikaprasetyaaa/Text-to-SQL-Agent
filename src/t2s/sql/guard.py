@@ -15,23 +15,29 @@ ALLOWED_ROOT_NODES: tuple[type[exp.Expression], ...] = (
     exp.Except,
 )
 
-FORBIDDEN_AST_NODES: tuple[type[exp.Expression], ...] = (
-    exp.Command,
-    exp.Pragma,
-    exp.Attach,
-    exp.Detach,
-    exp.Insert,
-    exp.Update,
-    exp.Delete,
-    exp.Merge,
-    exp.Create,
-    exp.Alter,
-    exp.Drop,
-    exp.TruncateTable,
-    exp.Transaction,
-    exp.Commit,
-    exp.Rollback,
-    exp.Set,
+_FORBIDDEN_AST_NODE_NAMES: tuple[str, ...] = (
+    "Command",
+    "Pragma",
+    "Attach",
+    "Detach",
+    "Insert",
+    "Update",
+    "Delete",
+    "Merge",
+    "Create",
+    "Alter",
+    "Drop",
+    "TruncateTable",
+    "Transaction",
+    "Commit",
+    "Rollback",
+    "Set",
+)
+
+FORBIDDEN_AST_NODES: tuple[type[exp.Expression], ...] = tuple(
+    cls
+    for name in _FORBIDDEN_AST_NODE_NAMES
+    if isinstance((cls := getattr(exp, name, None)), type) and issubclass(cls, exp.Expression)
 )
 
 # Forbidden SQLite keywords/functions outside string literals & comments
