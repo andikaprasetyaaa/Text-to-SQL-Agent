@@ -1,7 +1,7 @@
-.PHONY: help setup lint format typecheck test check package \
+.PHONY: help setup lint format typecheck test check package package-dataset \
         ingest validate eda fase1 preprocess fase2 fase3 \
-        colab-usage colab-sessions colab-new colab-drivemount colab-upload \
-        colab-check colab-bootstrap colab-sft colab-grpo colab-export \
+        colab-usage colab-sessions colab-new colab-drivemount colab-upload colab-upload-dataset \
+        colab-check colab-bootstrap colab-sft colab-grpo colab-export colab-smoke \
         colab-log colab-stop
 
 UV ?= uv
@@ -66,6 +66,9 @@ check: lint typecheck test
 package:
 	$(UV) run python scripts/package.py
 
+package-dataset:
+	$(UV) run python scripts/package_dataset.py
+
 ingest:
 	$(UV) run t2s ingest
 
@@ -99,6 +102,19 @@ colab-drivemount:
 
 colab-upload: package
 	$(COLAB) upload -s "$(SESSION)" dist/project.tar.gz /content/project.tar.gz
+
+colab-upload-dataset: package-dataset
+	$(COLAB) upload -s "$(SESSION)" dist/dataset_v1.tar.gz /content/dataset_v1.tar.gz
+
+colab-smoke: colab-upload colab-upload-dataset
+	@set -e; \
+	trap 'rc=$$?; if [ $$rc -ne 0 ]; then echo "[SAFEGUARD] colab-smoke failed (rc=$$rc); saving log & stopping session $(SESSION)"; $(COLAB) log -s "$(SESSION)" -o "reports/colab_session_smoke_failed.md" || true; $(COLAB) stop -s "$(SESSION)" || true; fi; exit $$rc' EXIT; \
+	$(COLAB) exec -s "$(SESSION)" -f scripts/colab/bootstrap.py --timeout "$(EXEC_TIMEOUT)"; \
+	$(COLAB) exec -s "$(SESSION)" -f scripts/colab/run_sft.py --timeout "$(EXEC_TIMEOUT)" --env T2S_SMOKE=1 --env T2S_MAX_STEPS=2 --env T2S_SAVE_STEPS=2 --env T2S_RESUME=0; \
+	$(COLAB) exec -s "$(SESSION)" -f scripts/colab/run_sft.py --timeout "$(EXEC_TIMEOUT)" --env T2S_SMOKE=1 --env T2S_MAX_STEPS=4 --env T2S_SAVE_STEPS=2 --env T2S_RESUME=1; \
+	$(COLAB) exec -s "$(SESSION)" -f scripts/colab/run_grpo.py --timeout "$(EXEC_TIMEOUT)" --env T2S_SMOKE=1 --env T2S_MAX_STEPS=2 --env T2S_SAVE_STEPS=2; \
+	$(COLAB) exec -s "$(SESSION)" -f scripts/colab/run_export.py --timeout "$(EXEC_TIMEOUT)" --env T2S_SMOKE=1; \
+	$(COLAB) log -s "$(SESSION)" -o "reports/colab_session_smoke.md"
 
 colab-check: colab-upload
 	@set -e; \
