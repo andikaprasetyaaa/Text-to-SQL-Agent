@@ -1,7 +1,5 @@
 """Colab entrypoint for online GRPO training continuing from best SFT adapter."""
 
-from __future__ import annotations
-
 import json
 import os
 import sys

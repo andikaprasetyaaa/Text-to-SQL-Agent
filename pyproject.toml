@@ -54,6 +54,7 @@ ignore = []
 [tool.ruff.lint.per-file-ignores]
 "src/t2s/data/eda.py" = ["E501"]
 "src/t2s/evaluation/report.py" = ["E501"]
+"src/t2s/training/bakeoff.py" = ["E501"]
 
 [tool.ruff.format]
 quote-style = "double"

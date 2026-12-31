@@ -96,3 +96,51 @@ def test_detect_sql_operations() -> None:
         "WHERE T1.x IN (SELECT y FROM c) GROUP BY T1.name ORDER BY count(*) DESC"
     )
     assert {"join", "aggregation", "nested", "group_by", "order_by"}.issubset(set(ops))
+
+
+def test_render_model_selection_report_formats_winner_and_estimates() -> None:
+    """Bake-off Markdown renderer must emit winner table and Fase 6/7 compute estimates."""
+    from t2s.training.bakeoff import render_model_selection_report
+
+    payload = {
+        "dataset_version": "v1",
+        "git_commit": "abc123",
+        "gpu_name": "Tesla T4",
+        "gpu_total_vram_gb": 15.0,
+        "val_rows_evaluated": 100,
+        "short_sft_steps": 30,
+        "short_sft_train_samples": 480,
+        "candidates": [
+            {
+                "name": "qwen3.5-4b",
+                "hf_repo": "Qwen/Qwen3.5-4B",
+                "role": "Primary",
+                "license": "apache-2.0",
+                "skipped": False,
+                "zero_shot": {
+                    "ex_mean": 0.42,
+                    "valid_sql_rate": 0.85,
+                    "peak_vram_gb": 4.2,
+                },
+                "short_sft": {
+                    "ex_mean": 0.68,
+                    "valid_sql_rate": 0.94,
+                    "peak_vram_gb": 6.8,
+                    "steps_per_minute": 8.0,
+                },
+            },
+            {
+                "name": "qwen3.5-9b",
+                "hf_repo": "Qwen/Qwen3.5-9B",
+                "role": "Optional",
+                "license": "apache-2.0",
+                "skipped": True,
+                "skip_reason": "VRAM < 30 GiB",
+            },
+        ],
+    }
+    md = render_model_selection_report(payload)
+    assert "Qwen/Qwen3.5-4B" in md
+    assert "68.00%" in md
+    assert "Fase 6 — SFT Penuh" in md
+    assert "Fase 7 — GRPO Penuh" in md

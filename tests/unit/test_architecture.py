@@ -55,3 +55,13 @@ def test_agent_module_does_not_depend_on_api() -> None:
         imports = _extract_imports(py_file)
         violations = [imp for imp in imports if imp.startswith("t2s.api")]
         assert not violations, f"Forbidden imports in {py_file}: {violations}"
+
+
+def test_colab_scripts_forbid_future_imports() -> None:
+    """colab exec --env prepends `import os`, causing SyntaxError if __future__ imports exist."""
+    for py_file in sorted(Path("scripts/colab").glob("*.py")):
+        text = py_file.read_text(encoding="utf-8")
+        assert "from __future__ import" not in text, (
+            f"{py_file} must not use `from __future__ import` because `colab exec --env` "
+            "prepends environment assignments before line 1."
+        )

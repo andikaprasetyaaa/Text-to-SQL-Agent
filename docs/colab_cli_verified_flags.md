@@ -12,6 +12,7 @@ Terverifikasi langsung melalui `colab <command> --help` di WSL2 Debian (`google-
 - `colab exec -s <name> -f <script.py> [--timeout <float>] [--env KEY=VALUE]`
   - **Catatan penting**: default `--timeout` adalah `30.0` detik tanpa output (*idle timeout*, bukan total runtime). Gunakan `--timeout 0` untuk job panjang atau timeout besar + heartbeat stdout berkala.
   - `--env KEY=VALUE` dapat diulang untuk mengirim env var (seperti `HF_TOKEN`) saat runtime tanpa pernah menyimpannya di kode, log, atau arsip.
+  - **Penting (`--env` prepend)**: `colab exec --env` menyisipkan `import os; os.environ[...] = ...` di baris paling atas skrip sebelum eksekusi. Oleh karena itu, seluruh file `scripts/colab/*.py` **dilarang** memakai `from __future__ import annotations` (dijaga oleh unit test di `tests/unit/test_architecture.py`).
 - `colab log -s <name> -o <file.md|.txt|.ipynb|.jsonl> [-n <lines>] [-t <event_type>]`
 - `colab stop -s <name>` (atau `--all`)
 - `colab sessions` (daftar sesi aktif; catatan: bukan `colab list`)

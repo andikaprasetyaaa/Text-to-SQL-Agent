@@ -1,7 +1,5 @@
 """Colab bootstrap script: unpack project & dataset, verify Drive mount, install GPU deps."""
 
-from __future__ import annotations
-
 import importlib.util
 import os
 import shutil

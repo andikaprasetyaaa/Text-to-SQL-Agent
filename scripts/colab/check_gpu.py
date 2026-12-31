@@ -1,7 +1,5 @@
 """Colab GPU, Drive mount, and archive smoke verification script (Fase 0)."""
 
-from __future__ import annotations
-
 import os
 import platform
 import shutil

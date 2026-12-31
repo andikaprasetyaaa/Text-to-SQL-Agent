@@ -1,7 +1,5 @@
 """Colab entrypoint for atomic Drive model publishing and 20-sample reload verification (PRD §7)."""
 
-from __future__ import annotations
-
 import json
 import os
 import sys
