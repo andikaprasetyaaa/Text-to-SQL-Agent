@@ -9,6 +9,8 @@ from t2s.agent.prompts import (
     build_user_prompt,
     format_sft_target,
     parse_model_output,
+    render_generation_prompt,
+    render_sft_example,
 )
 
 
@@ -82,3 +84,30 @@ def test_repair_messages_include_previous_sql_and_error() -> None:
     assert "singers" in msgs[2]["content"]
     assert msgs[3]["role"] == "user"
     assert "no such table: singers" in msgs[3]["content"]
+
+
+class _FakeQwen35Tokenizer:
+    eos_token = "<|im_end|>"
+
+    def apply_chat_template(
+        self,
+        messages: list[dict[str, str]],
+        tokenize: bool = False,
+        add_generation_prompt: bool = True,
+    ) -> str:
+        del tokenize
+        body = "".join(f"<|im_start|>{m['role']}\n{m['content']}<|im_end|>\n" for m in messages)
+        return body + ("<|im_start|>assistant\n<think>\n" if add_generation_prompt else "")
+
+
+def test_render_generation_prompt_strips_auto_think_prefill_and_matches_sft() -> None:
+    """SFT, GRPO, eval, and inference must share the exact same assistant boundary."""
+    tok = _FakeQwen35Tokenizer()
+    msgs = build_chat_messages("Berapa?", "CREATE TABLE t (id INT);", "db1")
+    prompt = render_generation_prompt(tok, msgs)
+    assert prompt.endswith("<|im_start|>assistant\n")
+    assert not prompt.endswith("<think>\n")
+
+    target = format_sft_target("SELECT count(*) FROM t")
+    full_sft = render_sft_example(tok, msgs, target)
+    assert full_sft == f"{prompt}{target}<|im_end|>"

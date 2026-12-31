@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from typing import Any
 
 PROMPT_TEMPLATE_VERSION = "v1"
 
@@ -88,6 +89,47 @@ def format_sft_target(gold_sql: str) -> str:
     """Format SFT assistant target with an empty <think> block and SQL only (PRD §3.3)."""
     cleaned_sql = gold_sql.strip()
     return f"<think>\n</think>\n```sql\n{cleaned_sql}\n```"
+
+
+_THINK_PREFILL_SUFFIXES: tuple[str, ...] = (
+    "<think>\n\n</think>\n\n",
+    "<think>\n</think>\n\n",
+    "<think>\n</think>\n",
+    "<think>\n",
+    "<think>",
+)
+
+
+def render_generation_prompt(tokenizer: Any, messages: list[dict[str, str]]) -> str:
+    """Render unified chat prompt ending cleanly at the assistant turn across all model families.
+
+    Strips auto-prefilled `<think>` suffixes (e.g. Qwen3/Qwen3.5 templates) so SFT, GRPO,
+    evaluation, and inference share the exact same prompt boundary and every model emits the
+    canonical `<think>...</think>\\n```sql\\n...\\n``` ` output contract (PRD §3.3).
+    """
+    prompt = str(
+        tokenizer.apply_chat_template(
+            messages,
+            tokenize=False,
+            add_generation_prompt=True,
+        )
+    )
+    for suffix in _THINK_PREFILL_SUFFIXES:
+        if prompt.endswith(suffix):
+            prompt = prompt[: -len(suffix)]
+            break
+    return prompt
+
+
+def render_sft_example(
+    tokenizer: Any,
+    messages: list[dict[str, str]],
+    sft_target: str,
+) -> str:
+    """Render full SFT training text using the exact generation prompt + target + EOS."""
+    prompt = render_generation_prompt(tokenizer, messages)
+    eos = str(getattr(tokenizer, "eos_token", None) or "")
+    return f"{prompt}{sft_target}{eos}"
 
 
 def parse_model_output(completion: str) -> ParsedModelOutput:

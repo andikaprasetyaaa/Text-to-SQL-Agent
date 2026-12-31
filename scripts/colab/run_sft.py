@@ -36,6 +36,14 @@ def main() -> None:
     max_val_samples = int(os.environ.get("T2S_MAX_VAL_SAMPLES", "20" if is_smoke else "0"))
     save_steps_env = os.environ.get("T2S_SAVE_STEPS")
     save_steps_override = int(save_steps_env) if save_steps_env else (2 if is_smoke else None)
+    eval_steps_env = os.environ.get("T2S_EVAL_STEPS")
+    eval_steps_override = int(eval_steps_env) if eval_steps_env else (0 if is_smoke else None)
+    eval_batch_size = int(os.environ.get("T2S_EVAL_BATCH_SIZE", "8"))
+    eval_val_limit = int(os.environ.get("T2S_EVAL_VAL_LIMIT", "128"))
+    per_device_bs_env = os.environ.get("T2S_BATCH_SIZE")
+    grad_accum_env = os.environ.get("T2S_GRAD_ACCUM")
+    epochs_env = os.environ.get("T2S_EPOCHS")
+    lr_env = os.environ.get("T2S_LR")
     load_in_4bit = os.environ.get("T2S_LOAD_IN_4BIT", "1" if is_smoke else "0") == "1"
     resume = os.environ.get("T2S_RESUME", "1") == "1"
 
@@ -61,6 +69,13 @@ def main() -> None:
         load_in_4bit_override=load_in_4bit,
         resume=resume,
         save_steps_override=save_steps_override,
+        eval_steps_override=eval_steps_override,
+        eval_batch_size=eval_batch_size,
+        eval_val_limit=eval_val_limit,
+        per_device_batch_size_override=int(per_device_bs_env) if per_device_bs_env else None,
+        grad_accum_override=int(grad_accum_env) if grad_accum_env else None,
+        num_train_epochs_override=float(epochs_env) if epochs_env else None,
+        learning_rate_override=float(lr_env) if lr_env else None,
     )
     print("=== SFT SUMMARY ===")
     print(json.dumps(summary, indent=2, ensure_ascii=False))

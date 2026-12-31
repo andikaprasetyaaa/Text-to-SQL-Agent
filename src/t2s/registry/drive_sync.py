@@ -130,6 +130,37 @@ def flush_filesystem() -> None:
         sync_fn()
 
 
+def is_google_drive_mounted(drive_root: Path) -> bool:
+    """Return True if `drive_root` sits on an actually mounted Google Drive volume."""
+    posix = drive_root.as_posix()
+    if not posix.startswith("/content/drive"):
+        return False
+    return os.path.ismount("/content/drive") or Path("/content/drive/MyDrive").is_dir()
+
+
+def resolve_storage_root(
+    configured_root: Path,
+    fallback_root: Path = Path("/content/t2s_artifacts/text2sql-id"),
+) -> tuple[Path, bool]:
+    """Resolve persistent storage root without creating a fake `/content/drive` directory.
+
+    Returns `(resolved_root, is_mounted_google_drive)`. When `configured_root` targets
+    `/content/drive/...` but Drive was not mounted interactively, falls back cleanly to
+    `fallback_root` so artifacts can be downloaded via `colab download` + `rclone` (PRD §7).
+    """
+    posix = configured_root.as_posix()
+    if posix.startswith("/content/drive"):
+        if is_google_drive_mounted(configured_root):
+            return configured_root, True
+        logger.warning(
+            "drive_not_mounted_using_local_fallback",
+            configured=str(configured_root),
+            fallback=str(fallback_root),
+        )
+        return fallback_root, False
+    return configured_root, False
+
+
 def atomic_publish_directory(
     staging_source_dir: Path,
     final_dest_dir: Path,

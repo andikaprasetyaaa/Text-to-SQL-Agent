@@ -13,7 +13,7 @@ import pyarrow.parquet as pq
 
 from t2s.config import DataConfig, EvalConfig, SftConfig
 from t2s.logging import get_git_commit, get_logger
-from t2s.registry.drive_sync import DriveLayout, flush_filesystem
+from t2s.registry.drive_sync import DriveLayout, flush_filesystem, resolve_storage_root
 from t2s.sql.compare import GoldExecutionCache
 from t2s.training.sft import evaluate_loaded_model, run_sft_training
 
@@ -94,6 +94,7 @@ def evaluate_zero_shot_candidate(
         sqlite_dir=sqlite_dir,
         eval_cfg=eval_cfg,
         gold_cache=gold_cache,
+        for_training_after=False,
     )
     elapsed_s = time.perf_counter() - t0
     peak_vram_gb = (
@@ -142,10 +143,16 @@ def run_bakeoff_suite(
         else 0.0
     )
 
-    drive_layout = DriveLayout(drive_root)
+    resolved_root, is_drive_mounted = resolve_storage_root(drive_root)
+    drive_layout = DriveLayout(resolved_root)
     drive_layout.ensure_dirs()
     bakeoff_dir = drive_layout.reports_dir / "bakeoff"
     bakeoff_dir.mkdir(parents=True, exist_ok=True)
+    logger.info(
+        "bakeoff_storage_resolved",
+        storage_root=str(resolved_root),
+        drive_mounted=is_drive_mounted,
+    )
 
     val_rows = pq.read_table(dataset_dir / "val.parquet").to_pylist()
     if val_sample_limit is not None and val_sample_limit > 0:
@@ -217,6 +224,7 @@ def run_bakeoff_suite(
             load_in_4bit_override=cand.load_in_4bit,
             resume=True,
             save_steps_override=short_sft_steps,
+            eval_steps_override=0,
         )
 
         sft_val = sft_res["val_eval"]

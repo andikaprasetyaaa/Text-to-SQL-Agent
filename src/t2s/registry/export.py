@@ -13,6 +13,7 @@ from typing import Any
 import pyarrow.parquet as pq
 import yaml
 
+from t2s.agent.prompts import render_generation_prompt
 from t2s.config import DataConfig, EvalConfig
 from t2s.evaluation.metrics import evaluate_predictions, summarize_evaluation
 from t2s.logging import get_git_commit, get_logger
@@ -177,31 +178,51 @@ def verify_reload_from_drive(
     completions: list[str] = []
     latencies_ms: list[float] = []
     tok_counts: list[int] = []
+    orig_padding_side = getattr(tokenizer, "padding_side", "right")
+    tokenizer.padding_side = "left"
+    pad_token_id = (
+        tokenizer.pad_token_id if tokenizer.pad_token_id is not None else tokenizer.eos_token_id
+    )
+    if tokenizer.pad_token_id is None and tokenizer.eos_token_id is not None:
+        tokenizer.pad_token_id = tokenizer.eos_token_id
 
     try:
-        for row in sample_rows:
-            messages = json.loads(str(row["messages_json"]))
-            prompt_text = tokenizer.apply_chat_template(
-                messages,
-                tokenize=False,
-                add_generation_prompt=True,
-            )
-            inputs = tokenizer(prompt_text, return_tensors="pt").to(model.device)
+        batch_size = 4
+        for start in range(0, len(sample_rows), batch_size):
+            batch_rows = sample_rows[start : start + batch_size]
+            prompts = [
+                render_generation_prompt(tokenizer, json.loads(str(row["messages_json"])))
+                for row in batch_rows
+            ]
+            inputs = tokenizer(
+                prompts,
+                return_tensors="pt",
+                padding=True,
+                truncation=True,
+            ).to(model.device)
+            input_width = int(inputs["input_ids"].shape[1])
             t0 = time.perf_counter()
             with torch.no_grad():
                 output_ids = model.generate(
                     **inputs,
                     max_new_tokens=512,
                     do_sample=False,
-                    pad_token_id=tokenizer.eos_token_id,
+                    pad_token_id=pad_token_id,
+                    use_cache=True,
                 )
-            lat_ms = (time.perf_counter() - t0) * 1000.0
-            gen_ids = output_ids[0][inputs["input_ids"].shape[1] :]
-            gen_text = str(tokenizer.decode(gen_ids, skip_special_tokens=True))
-            completions.append(gen_text)
-            latencies_ms.append(lat_ms)
-            tok_counts.append(int(gen_ids.shape[0]))
+            per_item_lat_ms = (time.perf_counter() - t0) * 1000.0 / max(1, len(batch_rows))
+            for idx in range(len(batch_rows)):
+                gen_ids = output_ids[idx][input_width:]
+                non_pad = (
+                    int((gen_ids != pad_token_id).sum().item())
+                    if pad_token_id is not None
+                    else int(gen_ids.shape[0])
+                )
+                completions.append(str(tokenizer.decode(gen_ids, skip_special_tokens=True)))
+                latencies_ms.append(per_item_lat_ms)
+                tok_counts.append(non_pad)
     finally:
+        tokenizer.padding_side = orig_padding_side
         del model
         gc.collect()
         if torch.cuda.is_available():

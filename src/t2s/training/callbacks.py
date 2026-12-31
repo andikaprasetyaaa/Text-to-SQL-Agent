@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import json
+from collections.abc import Callable
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 import numpy as np
 
 from t2s.logging import get_logger
+from t2s.registry.drive_sync import flush_filesystem
 
 logger = get_logger(__name__)
 
@@ -107,3 +111,74 @@ class ValExEarlyStoppingMonitor:
             should_stop=should_stop,
         )
         return should_stop
+
+
+def build_val_ex_callback(
+    monitor: ValExEarlyStoppingMonitor,
+    eval_fn: Callable[[Any, Any], dict[str, Any]],
+    eval_steps: int,
+    checkpoint_dir: Path,
+    tokenizer: Any,
+) -> Any:
+    """Build a HuggingFace TrainerCallback for periodic EX val evaluation and early stopping.
+
+    Lazy-imports `transformers.TrainerCallback` so CPU-only tests never require transformers.
+    """
+    from transformers import TrainerCallback
+
+    best_adapter_dir = checkpoint_dir / "best_adapter"
+    best_tokenizer_dir = checkpoint_dir / "best_tokenizer"
+    history_path = checkpoint_dir / "val_ex_history.json"
+
+    class _ValExTrainerCallback(TrainerCallback):  # type: ignore[misc]
+        def __init__(self) -> None:
+            self._last_evaluated_step = -1
+
+        def on_step_end(self, args: Any, state: Any, control: Any, **kwargs: Any) -> Any:
+            del args
+            step = int(state.global_step)
+            if eval_steps <= 0 or step <= 0 or step == self._last_evaluated_step:
+                return control
+            if step % eval_steps != 0:
+                return control
+
+            model = kwargs.get("model")
+            if model is None:
+                return control
+
+            self._last_evaluated_step = step
+            prev_best = monitor.best_val_ex
+            val_summary = eval_fn(model, tokenizer)
+            val_ex = float(val_summary.get("ex", {}).get("mean", 0.0))
+            should_stop = monitor.record(step=step, val_ex=val_ex)
+
+            if val_ex > prev_best:
+                best_adapter_dir.mkdir(parents=True, exist_ok=True)
+                best_tokenizer_dir.mkdir(parents=True, exist_ok=True)
+                model.save_pretrained(str(best_adapter_dir))
+                tokenizer.save_pretrained(str(best_tokenizer_dir))
+                logger.info(
+                    "saved_new_best_adapter",
+                    step=step,
+                    val_ex=round(val_ex, 4),
+                    path=str(best_adapter_dir),
+                )
+
+            history_path.write_text(
+                json.dumps(monitor.history, indent=2, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
+            flush_filesystem()
+
+            if should_stop:
+                logger.warning(
+                    "val_ex_early_stopping_triggered",
+                    step=step,
+                    best_val_ex=round(monitor.best_val_ex, 4),
+                    best_step=monitor.best_step,
+                    consecutive_drops=monitor.consecutive_drops,
+                )
+                control.should_training_stop = True
+            return control
+
+    return _ValExTrainerCallback()

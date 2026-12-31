@@ -10,6 +10,7 @@ from t2s.registry.drive_sync import (
     DriveLayout,
     atomic_publish_directory,
     find_latest_checkpoint,
+    resolve_storage_root,
     verify_checksums,
 )
 from t2s.registry.export import generate_model_card, publish_model_bundle
@@ -115,3 +116,19 @@ def test_val_ex_early_stopping_triggers_on_3_consecutive_drops() -> None:
     assert mon.record(step=350, val_ex=0.50) is True  # drop 3 -> STOP!
     assert mon.best_val_ex == pytest.approx(0.60)
     assert mon.best_step == 50
+
+
+def test_resolve_storage_root_falls_back_when_drive_unmounted(tmp_path: Path) -> None:
+    """Unmounted /content/drive paths must fall back cleanly instead of creating fake Drive dirs."""
+    fallback = tmp_path / "fallback_store"
+    resolved, is_mounted = resolve_storage_root(
+        Path("/content/drive/MyDrive/text2sql-id"),
+        fallback_root=fallback,
+    )
+    assert is_mounted is False
+    assert resolved == fallback
+
+    local_custom = tmp_path / "custom"
+    resolved2, is_mounted2 = resolve_storage_root(local_custom, fallback_root=fallback)
+    assert is_mounted2 is False
+    assert resolved2 == local_custom

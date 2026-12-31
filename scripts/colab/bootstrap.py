@@ -96,7 +96,8 @@ def _prepare_dataset(version: str = "v1") -> None:
     local_processed = LOCAL_DATA_DIR / "processed" / version
     local_db_dir = LOCAL_DATA_DIR / "database"
 
-    if DRIVE_ROOT.parent.is_dir():
+    drive_mounted = os.path.ismount("/content/drive") or Path("/content/drive/MyDrive").is_dir()
+    if drive_mounted:
         drive_ds_dir.mkdir(parents=True, exist_ok=True)
         if DATASET_ARCHIVE_PATH.is_file() and not drive_archive.is_file():
             print(f"Mirroring dataset archive to Google Drive: {drive_archive}")
@@ -107,7 +108,7 @@ def _prepare_dataset(version: str = "v1") -> None:
     source_archive = (
         DATASET_ARCHIVE_PATH
         if DATASET_ARCHIVE_PATH.is_file()
-        else (drive_archive if drive_archive.is_file() else None)
+        else (drive_archive if (drive_mounted and drive_archive.is_file()) else None)
     )
     if source_archive is not None and (not local_processed.is_dir() or not local_db_dir.is_dir()):
         print(f"Extracting dataset {source_archive} -> {LOCAL_DATA_DIR}")
