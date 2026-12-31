@@ -15,8 +15,9 @@ def test_build_package_excludes_data_and_secrets(tmp_path: Path) -> None:
     (tmp_path / "pyproject.toml").write_text("[project]\nname='x'\n", encoding="utf-8")
     (tmp_path / "configs").mkdir()
     (tmp_path / "configs" / "data.yaml").write_text("seed: 42\n", encoding="utf-8")
-    (tmp_path / "src" / "t2s").mkdir(parents=True)
+    (tmp_path / "src" / "t2s" / "data").mkdir(parents=True)
     (tmp_path / "src" / "t2s" / "__init__.py").write_text("__version__ = '0.1'\n", encoding="utf-8")
+    (tmp_path / "src" / "t2s" / "data" / "ingest.py").write_text("X = 1\n", encoding="utf-8")
     (tmp_path / "scripts").mkdir()
     (tmp_path / "scripts" / "ok.py").write_text("print('ok')\n", encoding="utf-8")
 
@@ -32,6 +33,7 @@ def test_build_package_excludes_data_and_secrets(tmp_path: Path) -> None:
     assert "pyproject.toml" in members
     assert "configs/data.yaml" in members
     assert "src/t2s/__init__.py" in members
+    assert "src/t2s/data/ingest.py" in members
     assert all(not m.startswith("data/") for m in members)
     assert all(".env" not in m for m in members)
 

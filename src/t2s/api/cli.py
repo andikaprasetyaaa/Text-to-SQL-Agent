@@ -12,6 +12,7 @@ from t2s import __version__
 from t2s.config import load_data_config, load_eval_config, load_project_config
 from t2s.data.eda import run_eda
 from t2s.data.ingest import ingest_datasets
+from t2s.data.preprocess import run_preprocessing
 from t2s.data.validate import audit_and_validate_dataset
 from t2s.logging import configure_logging, get_git_commit
 
@@ -116,6 +117,26 @@ def eda(
     console.print(
         f"[green]OK[/green] EDA complete: {stats['total_rows']} rows, "
         f"{len(stats['charts'])} charts -> {d_cfg.paths.reports_dir / 'eda.md'}"
+    )
+
+
+@app.command()
+def preprocess(
+    data_config: Annotated[
+        Path,
+        typer.Option("--data-config", help="Path to configs/data.yaml."),
+    ] = Path("configs/data.yaml"),
+) -> None:
+    """Run Fase 2 preprocessing: DDL serialization, grouped db_id split, versioned Parquet."""
+    configure_logging()
+    d_cfg = load_data_config(data_config)
+    meta = run_preprocessing(d_cfg)
+    counts = meta["counts"]
+    console.print(
+        f"[green]OK[/green] Preprocessed v={meta['dataset_version']} | "
+        f"train={counts['train']}, val={counts['val']} ({meta['val_ratio_actual']:.1%}), "
+        f"train_val_full={counts['train_val_full']}, test={counts['test']}, "
+        f"zero_db_leakage={meta['zero_db_leakage_verified']}"
     )
 
 

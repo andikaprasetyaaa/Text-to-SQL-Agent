@@ -21,13 +21,8 @@ INCLUDED_DIRS: tuple[str, ...] = (
     "scripts",
 )
 
-EXCLUDED_NAMES: frozenset[str] = frozenset(
+EXCLUDED_ROOT_DIRS: frozenset[str] = frozenset(
     {
-        "__pycache__",
-        ".pytest_cache",
-        ".mypy_cache",
-        ".ruff_cache",
-        ".ipynb_checkpoints",
         ".git",
         ".venv",
         "data",
@@ -35,6 +30,16 @@ EXCLUDED_NAMES: frozenset[str] = frozenset(
         "mlruns",
         "mlartifacts",
         "wandb",
+    }
+)
+
+EXCLUDED_ANYWHERE_NAMES: frozenset[str] = frozenset(
+    {
+        "__pycache__",
+        ".pytest_cache",
+        ".mypy_cache",
+        ".ruff_cache",
+        ".ipynb_checkpoints",
     }
 )
 
@@ -54,8 +59,10 @@ SECRET_PATTERN = re.compile(r"\bhf_[A-Za-z0-9]{20,}\b")
 
 def _is_excluded(path: Path) -> bool:
     """Return True if path must never enter dist/project.tar.gz."""
+    if path.parts and path.parts[0] in EXCLUDED_ROOT_DIRS:
+        return True
     for part in path.parts:
-        if part in EXCLUDED_NAMES or part.startswith(".env"):
+        if part in EXCLUDED_ANYWHERE_NAMES or part.startswith(".env"):
             return True
     name = path.name
     return any(name.endswith(suffix) for suffix in EXCLUDED_SUFFIXES)

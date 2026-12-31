@@ -1,5 +1,5 @@
 .PHONY: help setup lint format typecheck test check package \
-        ingest validate eda fase1 \
+        ingest validate eda fase1 preprocess fase2 \
         colab-usage colab-sessions colab-new colab-drivemount colab-upload \
         colab-check colab-bootstrap colab-sft colab-grpo colab-export \
         colab-log colab-stop
@@ -76,6 +76,11 @@ eda:
 	$(UV) run t2s eda
 
 fase1: ingest validate eda
+
+preprocess:
+	$(UV) run t2s preprocess
+
+fase2: preprocess
 
 colab-usage:
 	$(COLAB) usage

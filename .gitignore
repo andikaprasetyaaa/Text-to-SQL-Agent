@@ -1,11 +1,11 @@
-# Data & local artifacts (PRD §9.2)
-data/
-dist/
-outputs/
-checkpoints/
-mlruns/
-mlartifacts/
-wandb/
+# Data & local artifacts (PRD §9.2) — anchored to repo root so src/t2s/data/ stays tracked
+/data/
+/dist/
+/outputs/
+/checkpoints/
+/mlruns/
+/mlartifacts/
+/wandb/
 *.sqlite
 *.sqlite3
 *.db
