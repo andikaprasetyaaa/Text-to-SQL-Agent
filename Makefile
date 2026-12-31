@@ -1,4 +1,5 @@
 .PHONY: help setup lint format typecheck test check package \
+        ingest validate eda fase1 \
         colab-usage colab-sessions colab-new colab-drivemount colab-upload \
         colab-check colab-bootstrap colab-sft colab-grpo colab-export \
         colab-log colab-stop
@@ -64,6 +65,17 @@ check: lint typecheck test
 
 package:
 	$(UV) run python scripts/package.py
+
+ingest:
+	$(UV) run t2s ingest
+
+validate:
+	$(UV) run t2s validate
+
+eda:
+	$(UV) run t2s eda
+
+fase1: ingest validate eda
 
 colab-usage:
 	$(COLAB) usage

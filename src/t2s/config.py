@@ -19,9 +19,10 @@ class StrictBaseModel(BaseModel):
 
 
 class DataPathsConfig(StrictBaseModel):
-    """Filesystem paths for raw data, processed outputs, and reports."""
+    """Filesystem paths for raw data, validated outputs, processed outputs, and reports."""
 
     raw_dir: Path
+    validated_dir: Path
     processed_dir: Path
     manifest_path: Path
     sqlite_dir: Path
@@ -29,10 +30,12 @@ class DataPathsConfig(StrictBaseModel):
 
 
 class IDSpiderConfig(StrictBaseModel):
-    """Harvard Dataverse source settings for IDSpider."""
+    """Harvard Dataverse and official author release settings for IDSpider."""
 
     dataverse_base_url: str
     doi: str
+    fallback_idspider_zip_url: str
+    fallback_spider_questions_zip_url: str
 
 
 class SpiderConfig(StrictBaseModel):
@@ -40,6 +43,7 @@ class SpiderConfig(StrictBaseModel):
 
     hf_databases_repo: str
     official_github_repo: str
+    spider_zip_urls: list[str] = Field(min_length=1)
 
 
 class SplitConfig(StrictBaseModel):

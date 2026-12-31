@@ -1,0 +1,902 @@
+[
+  {
+    "row_id": "train_00106",
+    "source_split": "train",
+    "db_id": "geo",
+    "question_id": "sungai apa yang ada di illinois",
+    "question_en": "what rivers are there in illinois",
+    "query_final": "SELECT river_name FROM river WHERE traverse  =  \"illinois\";",
+    "status": "sft_only"
+  },
+  {
+    "row_id": "train_00409",
+    "source_split": "train",
+    "db_id": "geo",
+    "question_id": "ibu kota negara bagian manakah yang terbesar",
+    "question_en": "which state 's capital city is the largest",
+    "query_final": "SELECT state_name FROM city WHERE population  =  ( SELECT MAX ( t1.population ) FROM state AS t2 JOIN city AS t1 ON t2.capital  =  t1.city_name );",
+    "status": "sft_only"
+  },
+  {
+    "row_id": "train_00434",
+    "source_split": "train",
+    "db_id": "geo",
+    "question_id": "negara bagian mana yang memiliki ketinggian tertinggi",
+    "question_en": "which state has the highest elevation",
+    "query_final": "SELECT state_name FROM highlow WHERE highest_elevation  =  ( SELECT MAX ( highest_elevation ) FROM highlow );",
+    "status": "sft_only"
+  },
+  {
+    "row_id": "train_00488",
+    "source_split": "train",
+    "db_id": "geo",
+    "question_id": "berapa banyak negara bagian yang dilalui sungai missouri",
+    "question_en": "how many states does the missouri river run through",
+    "query_final": "SELECT COUNT ( traverse ) FROM river WHERE river_name  =  \"missouri\";",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_00520",
+    "source_split": "train",
+    "db_id": "geo",
+    "question_id": "berapa banyak negara bagian di AS yang dilalui sungai terpendek",
+    "question_en": "how many states in the us does the shortest river run through",
+    "query_final": "SELECT COUNT ( DISTINCT traverse ) FROM river WHERE LENGTH  =  ( SELECT MIN ( DISTINCT LENGTH ) FROM river );",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_00525",
+    "source_split": "train",
+    "db_id": "geo",
+    "question_id": "berapa kepadatan penduduk negara dengan jumlah penduduk terkecil",
+    "question_en": "what is the population density of the state with the smallest population",
+    "query_final": "SELECT density FROM state WHERE population  =  ( SELECT MIN ( population ) FROM state );",
+    "status": "sft_only"
+  },
+  {
+    "row_id": "train_00711",
+    "source_split": "train",
+    "db_id": "scholar",
+    "question_id": "Makalah apa yang diterbitkan di acl pada tahun 2012 tentang Parsing?",
+    "question_en": "What papers were published at acl in 2012 were about Parsing ?",
+    "query_final": "SELECT DISTINCT t3.paperid FROM paperkeyphrase AS t2 JOIN keyphrase AS t1 ON t2.keyphraseid  =  t1.keyphraseid JOIN paper AS t3 ON t3.paperid  =  t2.paperid JOIN venue AS t4 ON t4.venueid  =  t3.venueid WHERE t1.keyphrasename  =  \"Parsing\" AND t3.year  =  2012 AND t4.venuename  =  \"acl\";",
+    "status": "sft_only"
+  },
+  {
+    "row_id": "train_00750",
+    "source_split": "train",
+    "db_id": "scholar",
+    "question_id": "daftar makalah oleh subhasis chaudhuri",
+    "question_en": "list papers by subhasis chaudhuri",
+    "query_final": "SELECT DISTINCT t3.paperid FROM writes AS t2 JOIN author AS t1 ON t2.authorid  =  t1.authorid JOIN paper AS t3 ON t2.paperid  =  t3.paperid WHERE t1.authorname  =  \"subhasis chaudhuri\";",
+    "status": "sft_only"
+  },
+  {
+    "row_id": "train_00916",
+    "source_split": "train",
+    "db_id": "scholar",
+    "question_id": "makalah sebelum tahun 2010 tentang pengenalan karakter",
+    "question_en": "papers before 2010 about character recognition",
+    "query_final": "SELECT DISTINCT t3.paperid FROM paperkeyphrase AS t2 JOIN keyphrase AS t1 ON t2.keyphraseid  =  t1.keyphraseid JOIN paper AS t3 ON t3.paperid  =  t2.paperid WHERE t1.keyphrasename  =  \"character recognition\" AND t3.year  <  2010;",
+    "status": "sft_only"
+  },
+  {
+    "row_id": "train_01084",
+    "source_split": "train",
+    "db_id": "scholar",
+    "question_id": "Apa nama konferensi yang menyetujui Trophic Cascade?",
+    "question_en": "What was the conference name that approved Trophic Cascade ?",
+    "query_final": "SELECT DISTINCT t3.venueid FROM paperkeyphrase AS t2 JOIN keyphrase AS t1 ON t2.keyphraseid  =  t1.keyphraseid JOIN paper AS t3 ON t3.paperid  =  t2.paperid WHERE t1.keyphrasename  =  \"Trophic Cascade\";",
+    "status": "sft_only"
+  },
+  {
+    "row_id": "train_01139",
+    "source_split": "train",
+    "db_id": "yelp",
+    "question_id": "Temukan semua kota yang memiliki \" Taj Mahal \" .",
+    "question_en": "Find all cities which has a \" Taj Mahal \" .",
+    "query_final": "SELECT city FROM business WHERE name  =  \"Taj Mahal\";",
+    "status": "sft_only"
+  },
+  {
+    "row_id": "train_01169",
+    "source_split": "train",
+    "db_id": "yelp",
+    "question_id": "Temukan semua Apple Store di \" Los Angeles \"",
+    "question_en": "Find all Apple Store in \" Los Angeles \"",
+    "query_final": "SELECT business_id FROM business WHERE city  =  \"Los Angeles\" AND name  =  \"Apple Store\";",
+    "status": "sft_only"
+  },
+  {
+    "row_id": "train_01291",
+    "source_split": "train",
+    "db_id": "academic",
+    "question_id": "kembalikan saya kata kunci di koran \"Universitas Michigan\".",
+    "question_en": "return me the keywords in the papers of \" University of Michigan \" .",
+    "query_final": "SELECT t1.keyword FROM organization AS t6 JOIN author AS t2 ON t6.oid  =  t2.oid JOIN writes AS t4 ON t4.aid  =  t2.aid JOIN publication AS t5 ON t4.pid  =  t5.pid JOIN publication_keyword AS t3 ON t5.pid  =  t3.pid JOIN keyword AS t1 ON t3.kid  =  t1.kid WHERE t6.name  =  \"University of Michigan\";",
+    "status": "sft_only"
+  },
+  {
+    "row_id": "train_01307",
+    "source_split": "train",
+    "db_id": "academic",
+    "question_id": "kembalikan saya makalah di konferensi VLDB dengan lebih dari 200 kutipan.",
+    "question_en": "return me the paper in VLDB conference with more than 200 citations .",
+    "query_final": "SELECT t2.title FROM publication AS t2 JOIN conference AS t1 ON t2.cid  =  t1.cid WHERE t1.name  =  \"VLDB\" AND t2.citation_num  >  200;",
+    "status": "sft_only"
+  },
+  {
+    "row_id": "train_01424",
+    "source_split": "train",
+    "db_id": "academic",
+    "question_id": "kembalikan saya penulis di \"Universitas Michigan\" di area Database yang makalahnya memiliki total kutipan lebih dari 5000.",
+    "question_en": "return me the author in the \" University of Michigan \" in Databases area whose papers have more than 5000 total citations .",
+    "query_final": "SELECT t1.name FROM domain_author AS t6 JOIN author AS t1 ON t6.aid  =  t1.aid JOIN DOMAIN AS t3 ON t3.did  =  t6.did JOIN organization AS t5 ON t5.oid  =  t1.oid JOIN writes AS t2 ON t2.aid  =  t1.aid JOIN publication AS t4 ON t2.pid  =  t4.pid WHERE t3.name  =  \"Databases\" AND t5.name  =  \"University of Michigan\" GROUP BY t1.name HAVING SUM ( t4.citation_num )  >  5000;",
+    "status": "sft_only"
+  },
+  {
+    "row_id": "train_01519",
+    "source_split": "train",
+    "db_id": "imdb",
+    "question_id": "Temukan jumlah aktor asal Iran yang bermain dalam film \"Jim Jarmusch\".",
+    "question_en": "find the number of actors from Iran who played in \" Jim Jarmusch \" movies",
+    "query_final": "SELECT COUNT ( DISTINCT t1.name  ) FROM CAST AS t4 JOIN actor AS t1 ON t4.aid  =  t1.aid JOIN movie AS t5 ON t5.mid  =  t4.msid JOIN directed_by AS t2 ON t5.mid  =  t2.msid JOIN director AS t3 ON t3.did  =  t2.did WHERE t1.nationality  =  \"Iran\" AND t3.name  =  \"Jim Jarmusch\";",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_01535",
+    "source_split": "train",
+    "db_id": "restaurants",
+    "question_id": "berapa banyak restoran Cina yang ada di area teluk?",
+    "question_en": "how many chinese restaurants are there in the bay area ?",
+    "query_final": "SELECT COUNT ( * ) FROM restaurant AS t1 JOIN geographic AS t2 ON t1.city_name  =  t2.city_name WHERE t2.region  =  \"bay area\" AND t1.food_type  =  \"chinese\";",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_01584",
+    "source_split": "train",
+    "db_id": "restaurants",
+    "question_id": "beri saya beberapa tempat bagus di buchanan di san francisco untuk makanan arab?",
+    "question_en": "give me some good places on buchanan in san francisco for arabic food ?",
+    "query_final": "SELECT t2.house_number  ,  t1.name FROM restaurant AS t1 JOIN LOCATION AS t2 ON t1.id  =  t2.restaurant_id WHERE t2.city_name  =  \"san francisco\" AND t2.street_name  =  \"buchanan\" AND t1.food_type  =  \"arabic\" AND t1.rating  >  2.5;",
+    "status": "sft_only"
+  },
+  {
+    "row_id": "train_01654",
+    "source_split": "train",
+    "db_id": "restaurants",
+    "question_id": "di mana saya bisa menemukan restoran di area teluk?",
+    "question_en": "where can i find a restaurant in the bay area ?",
+    "query_final": "SELECT t2.house_number  ,  t1.name FROM LOCATION AS t2 JOIN restaurant AS t1 ON t1.id  =  t2.restaurant_id WHERE t1.city_name IN ( SELECT city_name FROM geographic WHERE region  =  \"bay area\" );",
+    "status": "sft_only"
+  },
+  {
+    "row_id": "train_01674",
+    "source_split": "train",
+    "db_id": "department_management",
+    "question_id": "Nama kepala manakah yang memiliki substring 'Ha'? Cantumkan id dan nama.",
+    "question_en": "Which head's name has the substring 'Ha'? List the id and name.",
+    "query_final": "SELECT head_id ,  name FROM head WHERE name LIKE '%Ha%'",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_01679",
+    "source_split": "train",
+    "db_id": "farm",
+    "question_id": "Apa sajakah penyelenggara kompetisi yang temanya bukan \"Alien\"?",
+    "question_en": "What are the hosts of competitions whose theme is not \"Aliens\"?",
+    "query_final": "SELECT Hosts FROM farm_competition WHERE Theme !=  'Aliens'",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_01824",
+    "source_split": "train",
+    "db_id": "bike_1",
+    "question_id": "Hitung jumlah perjalanan yang tidak berakhir di kota San Francisco.",
+    "question_en": "Count the number of trips that did not end in San Francisco city.",
+    "query_final": "SELECT count(*) FROM trip AS T1 JOIN station AS T2 ON T1.end_station_id  =  T2.id WHERE T2.city !=  \"San Francisco\"",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_02045",
+    "source_split": "train",
+    "db_id": "flight_1",
+    "question_id": "Berapa jumlah semua penerbangan yang datang dari Los Angeles?",
+    "question_en": "What are the numbers of all flights coming from Los Angeles?",
+    "query_final": "SELECT flno FROM Flight WHERE origin  =  \"Los Angeles\"",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_02286",
+    "source_split": "train",
+    "db_id": "store_1",
+    "question_id": "Daftar judul album memiliki jumlah lagu lebih dari 10.",
+    "question_en": "List title of albums have the number of tracks greater than 10.",
+    "query_final": "SELECT T1.title FROM albums AS T1 JOIN tracks AS T2 ON T1.id = T2.album_id GROUP BY T1.id HAVING count(T1.id)  >  10;",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_02287",
+    "source_split": "train",
+    "db_id": "store_1",
+    "question_id": "Apa nama album yang memiliki lebih dari 10 lagu?",
+    "question_en": "What are the names of the albums that have more than 10 tracks?",
+    "query_final": "SELECT T1.title FROM albums AS T1 JOIN tracks AS T2 ON T1.id = T2.album_id GROUP BY T1.id HAVING count(T1.id)  >  10;",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_02340",
+    "source_split": "train",
+    "db_id": "customers_card_transactions",
+    "question_id": "Siapa pelanggan pertama, nama belakang dan id dengan jumlah akun paling sedikit.",
+    "question_en": "What is the customer first, last name and id with least number of accounts.",
+    "query_final": "SELECT T2.customer_first_name ,  T2.customer_last_name ,  T1.customer_id FROM Accounts AS T1 JOIN Customers AS T2 ON T1.customer_id  =  T2.customer_id GROUP BY T1.customer_id ORDER BY count(*) ASC LIMIT 1",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_02547",
+    "source_split": "train",
+    "db_id": "chinook_1",
+    "question_id": "Hitung jumlah artis yang belum merilis album.",
+    "question_en": "Cound the number of artists who have not released an album.",
+    "query_final": "SELECT count(*) FROM ARTIST WHERE artistid NOT IN(SELECT artistid FROM ALBUM)",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_02615",
+    "source_split": "train",
+    "db_id": "medicine_enzyme_interaction",
+    "question_id": "Apa jenis interaksi enzim bernama 'ALA synthase' dan obat bernama 'Aripiprazole'?",
+    "question_en": "What is the type of interaction for the enzyme named 'ALA synthase' and the medicine named 'Aripiprazole'?",
+    "query_final": "SELECT T1.interaction_type FROM medicine_enzyme_interaction AS T1 JOIN medicine AS T2 ON T1.medicine_id  =  T2.id JOIN enzyme AS T3 ON T1.enzyme_id  =  T3.id WHERE T3.name  =  'ALA synthase' AND T2.name  =  'Aripiprazole'",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_02664",
+    "source_split": "train",
+    "db_id": "university_basketball",
+    "question_id": "Temukan sekolah yang didirikan setelah tahun 1850 atau sekolah negeri.",
+    "question_en": "Find the schools that were either founded after 1850 or public.",
+    "query_final": "SELECT school FROM university WHERE founded  >  1850 OR affiliation  =  'Public'",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_02677",
+    "source_split": "train",
+    "db_id": "university_basketball",
+    "question_id": "Kembalikan jumlah pendaftaran maksimum di semua sekolah.",
+    "question_en": "Return the maximum enrollment across all schools.",
+    "query_final": "SELECT max(Enrollment) FROM university",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_02803",
+    "source_split": "train",
+    "db_id": "climbing",
+    "question_id": "Tunjukkan negara-negara yang memiliki gunung dengan ketinggian lebih dari 5600 lantai dan gunung dengan ketinggian kurang dari 5200.",
+    "question_en": "Show the countries that have mountains with height more than 5600 stories and mountains with height less than 5200.",
+    "query_final": "SELECT Country FROM mountain WHERE Height  >  5600 INTERSECT SELECT Country FROM mountain WHERE Height  <  5200",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_03150",
+    "source_split": "train",
+    "db_id": "college_2",
+    "question_id": "Siapa nama semua instruktur yang gajinya lebih tinggi dari semua instruktur di jurusan Biologi?",
+    "question_en": "What are the names of all instructors with a higher salary than any of the instructors in the Biology department?",
+    "query_final": "SELECT name FROM instructor WHERE salary  >  (SELECT max(salary) FROM instructor WHERE dept_name  =  'Biology')",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_03257",
+    "source_split": "train",
+    "db_id": "customers_and_invoices",
+    "question_id": "Apa saja warna produk yang berbeda?",
+    "question_en": "What are the different product colors?",
+    "query_final": "SELECT DISTINCT product_color FROM Products",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_03432",
+    "source_split": "train",
+    "db_id": "gymnast",
+    "question_id": "Hitung jumlah kampung halaman yang berbeda dari orang-orang ini.",
+    "question_en": "Count the number of different hometowns of these people.",
+    "query_final": "SELECT count(DISTINCT Hometown) FROM people",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_03456",
+    "source_split": "train",
+    "db_id": "small_bank_1",
+    "question_id": "Apa nama semua pelanggan dalam urutan abjad?",
+    "question_en": "What are the names of all the customers in alphabetical order?",
+    "query_final": "SELECT name FROM accounts ORDER BY name",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_03483",
+    "source_split": "train",
+    "db_id": "small_bank_1",
+    "question_id": "Temukan nama dan saldo tabungan dari 3 rekening teratas dengan saldo tabungan tertinggi, diurutkan berdasarkan saldo tabungan dalam urutan menurun.",
+    "question_en": "Find the name and savings balance of the top 3 accounts with the highest saving balance sorted by savings balance in descending order.",
+    "query_final": "SELECT T1.name ,  T2.balance FROM accounts AS T1 JOIN savings AS T2 ON T1.custid  =  T2.custid ORDER BY T2.balance DESC LIMIT 3",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_03527",
+    "source_split": "train",
+    "db_id": "wrestler",
+    "question_id": "Tunjukkan masa pemerintahan dan hari-hari para pegulat.",
+    "question_en": "Show the reign and days held of wrestlers.",
+    "query_final": "SELECT Reign ,  Days_held FROM wrestler",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_03582",
+    "source_split": "train",
+    "db_id": "protein_institute",
+    "question_id": "Tunjukkan nama dan ketinggian bangunan yang memiliki setidaknya dua institusi yang didirikan setelah tahun 1880.",
+    "question_en": "Show the names and heights of buildings with at least two institutions founded after 1880.",
+    "query_final": "SELECT T1.name ,  T1.height_feet FROM building AS T1 JOIN institution AS T2 ON T1.building_id  =  T2.building_id WHERE T2.founded  >  1880 GROUP BY T1.building_id HAVING count(*)  >=  2",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_03598",
+    "source_split": "train",
+    "db_id": "cinema",
+    "question_id": "Apa nama dan lokasi bioskop dengan kapasitas terbesar?",
+    "question_en": "What are the name and location of the cinema with the largest capacity?",
+    "query_final": "SELECT name ,  LOCATION FROM cinema ORDER BY capacity DESC LIMIT 1",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_03611",
+    "source_split": "train",
+    "db_id": "cinema",
+    "question_id": "Beri saya judul dan harga tertinggi untuk setiap film.",
+    "question_en": "Give me the title and highest price for each film.",
+    "query_final": "SELECT T2.title ,  max(T1.price) FROM schedule AS T1 JOIN film AS T2 ON T1.film_id  =  T2.film_id GROUP BY T1.film_id",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_03657",
+    "source_split": "train",
+    "db_id": "gas_company",
+    "question_id": "Apa saja perusahaan dan industri utama dari semua perusahaan yang tidak berkantor pusat di Amerika Serikat?",
+    "question_en": "What are the companies and main industries of all companies that are not headquartered in the United States?",
+    "query_final": "SELECT company ,  main_industry FROM company WHERE headquarters != 'USA'",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_03733",
+    "source_split": "train",
+    "db_id": "party_people",
+    "question_id": "Siapa nama anggota yang tidak bertanggung jawab atas acara apa pun?",
+    "question_en": "What are the names of members who are not in charge of any events?",
+    "query_final": "SELECT member_name FROM member EXCEPT SELECT T1.member_name FROM member AS T1 JOIN party_events AS T2 ON T1.member_id  =  T2.member_in_charge_id",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_03752",
+    "source_split": "train",
+    "db_id": "pilot_record",
+    "question_id": "Tunjukkan nama pilot dan seri armada pesawat yang pernah mereka terbangkan dalam urutan pangkat pilotnya.",
+    "question_en": "Show the names of pilots and fleet series of the aircrafts they have flied with in ascending order of the rank of the pilot.",
+    "query_final": "SELECT T3.Pilot_name ,  T2.Fleet_Series FROM pilot_record AS T1 JOIN aircraft AS T2 ON T1.Aircraft_ID  =  T2.Aircraft_ID JOIN pilot AS T3 ON T1.Pilot_ID  =  T3.Pilot_ID ORDER BY T3.Rank",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_03811",
+    "source_split": "train",
+    "db_id": "local_govt_in_alabama",
+    "question_id": "Apa saja ID peserta berbeda yang menghadiri acara apa pun?",
+    "question_en": "What are all the distinct participant ids who attended any events?",
+    "query_final": "SELECT count(DISTINCT participant_id) FROM participants_in_Events",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_03814",
+    "source_split": "train",
+    "db_id": "formula_1",
+    "question_id": "Apa nama dan tanggal perlombaan terakhir?",
+    "question_en": "What is the name and date of the most recent race?",
+    "query_final": "SELECT name ,  date FROM races ORDER BY date DESC LIMIT 1",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_04010",
+    "source_split": "train",
+    "db_id": "csu_1",
+    "question_id": "Kampus apa yang memiliki fakultas terbanyak pada tahun 2003?",
+    "question_en": "What campus has the most faculties in 2003?",
+    "query_final": "SELECT T1.campus FROM campuses AS T1 JOIN faculty AS T2 ON T1.id  =  T2.campus WHERE T2.year  =  2003 ORDER BY T2.faculty DESC LIMIT 1",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_04012",
+    "source_split": "train",
+    "db_id": "csu_1",
+    "question_id": "Berapa biaya rata-rata kampus CSU pada tahun 1996?",
+    "question_en": "What is the average fee for a CSU campus in the year of 1996?",
+    "query_final": "SELECT avg(campusfee) FROM csu_fees WHERE YEAR  =  1996",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_04040",
+    "source_split": "train",
+    "db_id": "csu_1",
+    "question_id": "Berapa jumlah dosen yang dimiliki oleh universitas yang memberikan gelar terbanyak pada tahun 2002?",
+    "question_en": "How many faculty members did the university that conferred the most degrees in 2002 have?",
+    "query_final": "SELECT T2.faculty FROM campuses AS T1 JOIN faculty AS T2 ON T1.id  =  t2.campus JOIN degrees AS T3 ON T1.id  =  t3.campus AND t2.year  =  t3.year WHERE t2.year  =  2002 ORDER BY t3.degrees DESC LIMIT 1",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_04304",
+    "source_split": "train",
+    "db_id": "inn_1",
+    "question_id": "Apa nama kamar yang dipesan oleh pelanggan yang nama depannya sebagian bertuliskan \"ROY\"?",
+    "question_en": "What are the name of rooms booked by customers whose first name has \"ROY\" in part?",
+    "query_final": "SELECT T2.roomName FROM Reservations AS T1 JOIN Rooms AS T2 ON T1.Room  =  T2.RoomId WHERE firstname LIKE '%ROY%'",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_04333",
+    "source_split": "train",
+    "db_id": "party_host",
+    "question_id": "Tunjukkan kewarganegaraan tuan rumah yang paling umum.",
+    "question_en": "Show the most common nationality of hosts.",
+    "query_final": "SELECT Nationality FROM HOST GROUP BY Nationality ORDER BY COUNT(*) DESC LIMIT 1",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_04339",
+    "source_split": "train",
+    "db_id": "party_host",
+    "question_id": "Tunjukkan lokasi pesta dan nama tuan rumah pesta dalam urutan usia tuan rumah.",
+    "question_en": "Show the locations of parties and the names of the party hosts in ascending order of the age of the host.",
+    "query_final": "SELECT T3.Location ,  T2.Name FROM party_host AS T1 JOIN HOST AS T2 ON T1.Host_ID  =  T2.Host_ID JOIN party AS T3 ON T1.Party_ID  =  T3.Party_ID ORDER BY T2.Age",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_04374",
+    "source_split": "train",
+    "db_id": "storm_record",
+    "question_id": "Berapa banyak wilayah yang terkena dampak setiap badai?",
+    "question_en": "How many regions were affected by each storm?",
+    "query_final": "SELECT T1.name ,  count(*) FROM storm AS T1 JOIN affected_region AS T2 ON T1.storm_id  =  T2.storm_id GROUP BY T1.storm_id",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_04386",
+    "source_split": "train",
+    "db_id": "storm_record",
+    "question_id": "Apa nama badai yang melanda Denmark?",
+    "question_en": "What are the names of the storms that affected Denmark?",
+    "query_final": "SELECT T3.name FROM affected_region AS T1 JOIN region AS T2 ON T1.region_id  =  T2.region_id JOIN storm AS T3 ON T1.storm_id  =  T3.storm_id WHERE T2.region_name  =  'Denmark'",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_04422",
+    "source_split": "train",
+    "db_id": "election",
+    "question_id": "Hitung jumlah delegasi berbeda yang berasal dari kabupaten dengan populasi di atas 50.000.",
+    "question_en": "Count the number of distinct delegates who are from counties with population above 50000.",
+    "query_final": "SELECT count(DISTINCT T2.Delegate) FROM county AS T1 JOIN election AS T2 ON T1.County_id  =  T2.District WHERE T1.Population  >  50000",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_04506",
+    "source_split": "train",
+    "db_id": "customer_deliveries",
+    "question_id": "Temukan nama produk yang paling mahal.",
+    "question_en": "Find the name of the most expensive product.",
+    "query_final": "SELECT product_name FROM products ORDER BY product_price DESC LIMIT 1",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_04552",
+    "source_split": "train",
+    "db_id": "icfp_1",
+    "question_id": "Temukan judul makalah yang ditulis oleh penulis \"Stephanie Weirich\".",
+    "question_en": "Find the titles of the papers the author \"Stephanie Weirich\" wrote.",
+    "query_final": "SELECT t3.title FROM authors AS t1 JOIN authorship AS t2 ON t1.authid  =  t2.authid JOIN papers AS t3 ON t2.paperid  =  t3.paperid WHERE t1.fname  =  \"Stephanie\" AND t1.lname  =  \"Weirich\"",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_04554",
+    "source_split": "train",
+    "db_id": "icfp_1",
+    "question_id": "Temukan makalah yang penulis keduanya memiliki nama belakang \"Turon\" dan berafiliasi dengan institusi di negara \"USA\".",
+    "question_en": "Find papers whose second author has last name \"Turon\" and is affiliated with an institution in the country \"USA\".",
+    "query_final": "SELECT t3.title FROM authors AS t1 JOIN authorship AS t2 ON t1.authid  =  t2.authid JOIN papers AS t3 ON t2.paperid  =  t3.paperid JOIN inst AS t4 ON t2.instid  =  t4.instid WHERE t4.country  =  \"USA\" AND t2.authorder  =  2 AND t1.lname  =  \"Turon\"",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_04557",
+    "source_split": "train",
+    "db_id": "icfp_1",
+    "question_id": "Siapa nama belakang penulis yang paling banyak menerbitkan makalah?",
+    "question_en": "What is the last name of the author that has published the most papers?",
+    "query_final": "SELECT t1.lname FROM authors AS t1 JOIN authorship AS t2 ON t1.authid  =  t2.authid JOIN papers AS t3 ON t2.paperid  =  t3.paperid GROUP BY t1.fname ,  t1.lname ORDER BY count(*) DESC LIMIT 1",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_04741",
+    "source_split": "train",
+    "db_id": "loan_1",
+    "question_id": "Temukan skor kredit rata-rata pelanggan yang memiliki pinjaman.",
+    "question_en": "Find the average credit score of the customers who have some loan.",
+    "query_final": "SELECT avg(credit_score) FROM customer WHERE cust_id IN (SELECT cust_id FROM loan)",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_04803",
+    "source_split": "train",
+    "db_id": "assets_maintenance",
+    "question_id": "Bagian manakah yang memiliki jumlah kesalahan paling sedikit? Cantumkan nama bagiannya.",
+    "question_en": "Which kind of part has the least number of faults? List the part name.",
+    "query_final": "SELECT T1.part_name FROM Parts AS T1 JOIN Part_Faults AS T2 ON T1.part_id  =  T2.part_id GROUP BY T1.part_name ORDER BY count(*) ASC LIMIT 1",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_05155",
+    "source_split": "train",
+    "db_id": "hr_1",
+    "question_id": "Apa saja informasi mengenai karyawan dengan gaji di atas minimum dan di bawah 2500?",
+    "question_en": "What is all the information regarding employees with salaries above the minimum and under 2500?",
+    "query_final": "SELECT * FROM employees WHERE salary BETWEEN (SELECT MIN(salary) FROM employees) AND 2500",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_05168",
+    "source_split": "train",
+    "db_id": "hr_1",
+    "question_id": "menampilkan nomor pegawai, nama (nama depan dan nama belakang) dan jabatan untuk seluruh pegawai yang gajinya lebih besar dari gaji pegawai yang jabatannya PU_MAN.",
+    "question_en": "display the employee number, name( first name and last name ) and job title for all employees whose salary is more than any salary of those employees whose job title is PU_MAN.",
+    "query_final": "SELECT employee_id ,  first_name ,  last_name ,  job_id FROM employees WHERE salary  >  ( SELECT max(salary) FROM employees WHERE job_id  =  'PU_MAN' )",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_05313",
+    "source_split": "train",
+    "db_id": "baseball_1",
+    "question_id": "Hitung jumlah pemain yang lahir di AS dan memiliki informasi kelelawar 'R'.",
+    "question_en": "Count the number of players who were born in USA and have bats information 'R'.",
+    "query_final": "SELECT count(*) FROM player WHERE birth_country = 'USA' AND bats  =  'R';",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_05514",
+    "source_split": "train",
+    "db_id": "insurance_policies",
+    "question_id": "Bagaimana metode, tanggal dan jumlah setiap pembayaran? Urutkan daftar berdasarkan urutan tanggal.",
+    "question_en": "What are the method, date and amount of each payment? Sort the list in ascending order of date.",
+    "query_final": "SELECT Payment_Method_Code ,  Date_Payment_Made ,  Amount_Payment FROM Payments ORDER BY Date_Payment_Made ASC",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_05574",
+    "source_split": "train",
+    "db_id": "hospital_1",
+    "question_id": "Apa nama dan nama departemen yang berafiliasi dengan masing-masing dokter?",
+    "question_en": "What are the name and primarily affiliated department name of each physician?",
+    "query_final": "SELECT T1.name ,  T3.name FROM physician AS T1 JOIN affiliated_with AS T2 ON T1.EmployeeID  =  T2.physician JOIN department AS T3 ON T2.department  =  T3.DepartmentID WHERE T2.PrimaryAffiliation  =  1",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_05635",
+    "source_split": "train",
+    "db_id": "hospital_1",
+    "question_id": "Berapa biaya rata-rata prosedur yang dilatih oleh dokter John Wen?",
+    "question_en": "What is the average cost of procedures that physician John Wen was trained in?",
+    "query_final": "SELECT avg(T3.cost) FROM physician AS T1 JOIN trained_in AS T2 ON T1.employeeid  =  T2.physician JOIN procedures AS T3 ON T3.code  =  T2.treatment WHERE T1.name  =  \"John Wen\"",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_05820",
+    "source_split": "train",
+    "db_id": "cre_Doc_Tracking_DB",
+    "question_id": "Hitung jumlah semua item kalender.",
+    "question_en": "Count the number of all the calendar items.",
+    "query_final": "SELECT count(*) FROM Ref_calendar",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_05881",
+    "source_split": "train",
+    "db_id": "cre_Doc_Tracking_DB",
+    "question_id": "Tampilkan kode lokasi, tanggal mulai dan data akhir di lokasi tersebut untuk semua dokumen.",
+    "question_en": "Show the location code, the starting date and ending data in that location for all the documents.",
+    "query_final": "SELECT location_code ,  date_in_location_from ,  date_in_locaton_to FROM Document_locations",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_05925",
+    "source_split": "train",
+    "db_id": "club_1",
+    "question_id": "Berapa banyak klub yang dimiliki \"Linda Smith\"?",
+    "question_en": "How many clubs does \"Linda Smith\" belong to?",
+    "query_final": "SELECT count(*) FROM club AS t1 JOIN member_of_club AS t2 ON t1.clubid  =  t2.clubid JOIN student AS t3 ON t2.stuid  =  t3.stuid WHERE t3.fname  =  \"Linda\" AND t3.lname  =  \"Smith\"",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_05977",
+    "source_split": "train",
+    "db_id": "club_1",
+    "question_id": "Ambil usia rata-rata anggota klub \"Klub Tenis\".",
+    "question_en": "Retrieve the average age of members of the club \"Tennis Club\".",
+    "query_final": "SELECT avg(t3.age) FROM club AS t1 JOIN member_of_club AS t2 ON t1.clubid  =  t2.clubid JOIN student AS t3 ON t2.stuid  =  t3.stuid WHERE t1.clubname  =  \"Tennis Club\"",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_06065",
+    "source_split": "train",
+    "db_id": "network_2",
+    "question_id": "Berapa banyak jenis pekerjaan yang mereka miliki?",
+    "question_en": "How many type of jobs do they have?",
+    "query_final": "SELECT count(DISTINCT job) FROM Person",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_06201",
+    "source_split": "train",
+    "db_id": "document_management",
+    "question_id": "Berikan kode jenis dokumen yang memiliki lebih dari 2 dokumen terkait.",
+    "question_en": "Give the codes of document types that have more than 2 corresponding documents.",
+    "query_final": "SELECT document_type_code FROM documents GROUP BY document_type_code HAVING count(*)  >  2",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_06216",
+    "source_split": "train",
+    "db_id": "company_office",
+    "question_id": "Sebutkan nama-nama bangunan berdasarkan urutan tinggi bangunan.",
+    "question_en": "List the names of buildings in descending order of building height.",
+    "query_final": "SELECT name FROM buildings ORDER BY Height DESC",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_06224",
+    "source_split": "train",
+    "db_id": "company_office",
+    "question_id": "Tunjukkan nama gedung yang mempunyai kantor perusahaan terbanyak.",
+    "question_en": "Show the name of the building that has the most company offices.",
+    "query_final": "SELECT T2.name FROM Office_locations AS T1 JOIN buildings AS T2 ON T1.building_id  =  T2.id JOIN Companies AS T3 ON T1.company_id  =  T3.id GROUP BY T1.building_id ORDER BY COUNT(*) DESC LIMIT 1",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_06227",
+    "source_split": "train",
+    "db_id": "company_office",
+    "question_id": "Temukan nama-nama bangunan dalam status \"ditahan\", dan urutkan berdasarkan tingkat bangunan.",
+    "question_en": "Find the names of the buildings in \"on-hold\" status, and sort them in ascending order of building stories.",
+    "query_final": "SELECT name FROM buildings WHERE Status  =  \"on-hold\" ORDER BY Stories ASC",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_06482",
+    "source_split": "train",
+    "db_id": "aircraft",
+    "question_id": "Sebutkan nama pesawat yang paling banyak dinobatkan sebagai pesawat pemenang.",
+    "question_en": "List the name of the aircraft that has been named winning aircraft the most number of times.",
+    "query_final": "SELECT T1.Aircraft FROM aircraft AS T1 JOIN MATCH AS T2 ON T1.Aircraft_ID  =  T2.Winning_Aircraft GROUP BY T2.Winning_Aircraft ORDER BY COUNT(*) DESC LIMIT 1",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_06572",
+    "source_split": "train",
+    "db_id": "store_product",
+    "question_id": "Berapa jumlah penduduk kabupaten yang mempunyai 3 wilayah terluas?",
+    "question_en": "What is the total number of residents for the districts with the 3 largest areas?",
+    "query_final": "SELECT sum(city_population) FROM district ORDER BY city_area DESC LIMIT 3",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_06873",
+    "source_split": "train",
+    "db_id": "music_2",
+    "question_id": "Berapa banyak alat musik yang digunakan musisi dengan nama belakang \"Heilo\"?",
+    "question_en": "How many instrument does the musician with last name \"Heilo\" use?",
+    "query_final": "SELECT count(DISTINCT instrument) FROM instruments AS T1 JOIN Band AS T2 ON T1.bandmateid  =  T2.id WHERE T2.lastname  =  \"Heilo\"",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_06912",
+    "source_split": "train",
+    "db_id": "music_2",
+    "question_id": "Apa nama beda semua lagu tanpa vokal latar?",
+    "question_en": "What are the different names of all songs without back vocals?",
+    "query_final": "SELECT DISTINCT title FROM vocals AS t1 JOIN songs AS t2 ON t1.songid  =  t2.songid EXCEPT SELECT t2.title FROM vocals AS t1 JOIN songs AS t2 ON t1.songid  =  t2.songid WHERE TYPE  =  \"back\"",
+    "status": "sft_only"
+  },
+  {
+    "row_id": "train_06924",
+    "source_split": "train",
+    "db_id": "music_2",
+    "question_id": "Apa nama lagu yang tidak ada back vocalnya?",
+    "question_en": "What are the names of the songs that do not have back vocals?",
+    "query_final": "SELECT DISTINCT title FROM vocals AS t1 JOIN songs AS t2 ON t1.songid  =  t2.songid EXCEPT SELECT t2.title FROM vocals AS t1 JOIN songs AS t2 ON t1.songid  =  t2.songid WHERE TYPE  =  \"back\"",
+    "status": "sft_only"
+  },
+  {
+    "row_id": "train_07359",
+    "source_split": "train",
+    "db_id": "dorm_1",
+    "question_id": "Temukan nomor berbagai jurusan dan kota.",
+    "question_en": "Find the numbers of different majors and cities.",
+    "query_final": "SELECT count(DISTINCT major) ,  count(DISTINCT city_code) FROM student",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_07428",
+    "source_split": "train",
+    "db_id": "customer_complaints",
+    "question_id": "Hitung jumlah pelanggan.",
+    "question_en": "Count the number of customers.",
+    "query_final": "SELECT count(*) FROM customers",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_07517",
+    "source_split": "train",
+    "db_id": "tracking_share_transactions",
+    "question_id": "Tampilkan rincian semua investor jika mereka melakukan transaksi dengan jumlah saham lebih dari 100.",
+    "question_en": "Show details of all investors if they make any transaction with share count greater than 100.",
+    "query_final": "SELECT T1.Investor_details FROM  INVESTORS AS T1 JOIN TRANSACTIONS AS T2 ON T1.investor_id  =  T2.investor_id WHERE T2.share_count  >  100",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_07527",
+    "source_split": "train",
+    "db_id": "tracking_share_transactions",
+    "question_id": "Tunjukkan jumlah rata-rata transaksi saham untuk investor yang berbeda.",
+    "question_en": "Show the average share count of transactions for different investors.",
+    "query_final": "SELECT investor_id ,  avg(share_count) FROM TRANSACTIONS GROUP BY investor_id",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_07573",
+    "source_split": "train",
+    "db_id": "cre_Theme_park",
+    "question_id": "Beri saya deskripsi peringkat bintang untuk hotel yang harganya lebih dari 10.000.",
+    "question_en": "Give me the star rating descriptions of the hotels that cost more than 10000.",
+    "query_final": "SELECT T2.star_rating_description FROM HOTELS AS T1 JOIN Ref_Hotel_Star_Ratings AS T2 ON T1.star_rating_code  =  T2.star_rating_code WHERE T1.price_range  >  10000",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_08179",
+    "source_split": "train",
+    "db_id": "wine_1",
+    "question_id": "Di kilang anggur mana anggur dengan skor tertinggi dibuat?",
+    "question_en": "What is the winery at which the wine with the highest score was made?",
+    "query_final": "SELECT Winery FROM WINE ORDER BY SCORE LIMIT 1",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "train_08279",
+    "source_split": "train",
+    "db_id": "train_station",
+    "question_id": "Temukan nama-nama kereta yang tidak melewati stasiun mana pun yang berlokasi di London.",
+    "question_en": "Find the names of the trains that do not pass any station located in London.",
+    "query_final": "SELECT T2.name FROM train_station AS T1 JOIN train AS T2 ON T1.train_id  =  T2.train_id WHERE T1.station_id NOT IN (SELECT T4.station_id FROM train_station AS T3 JOIN station AS T4 ON T3.station_id  =  T4.station_id WHERE t4.location  =  \"London\")",
+    "status": "sft+grpo"
+  },
+  {
+    "row_id": "dev_00092",
+    "source_split": "dev",
+    "db_id": "car_1",
+    "question_id": "Berapa banyak negara yang ada?",
+    "question_en": "How many countries exist?",
+    "query_final": "SELECT count(*) FROM COUNTRIES;",
+    "status": "eval"
+  },
+  {
+    "row_id": "dev_00126",
+    "source_split": "dev",
+    "db_id": "car_1",
+    "question_id": "Berapa jumlah mobil yang mempunyai tenaga kuda lebih dari 150?",
+    "question_en": "What is the number of cars with a horsepower greater than 150?",
+    "query_final": "SELECT count(*) FROM CARS_DATA WHERE horsepower  >  150;",
+    "status": "eval"
+  },
+  {
+    "row_id": "dev_00171",
+    "source_split": "dev",
+    "db_id": "car_1",
+    "question_id": "Model mana yang lebih ringan dari 3500 tetapi tidak dibuat oleh 'Ford Motor Company'?",
+    "question_en": "Which models are lighter than 3500 but not built by the 'Ford Motor Company'?",
+    "query_final": "SELECT DISTINCT T1.model FROM MODEL_LIST AS T1 JOIN CAR_NAMES AS T2 ON T1.Model  =  T2.Model JOIN CARS_DATA AS T3 ON T2.MakeId  =  T3.Id JOIN CAR_MAKERS AS T4 ON T1.Maker  =  T4.Id WHERE T3.weight  <  3500 AND T4.FullName != 'Ford Motor Company';",
+    "status": "eval"
+  },
+  {
+    "row_id": "dev_00269",
+    "source_split": "dev",
+    "db_id": "employee_hire_evaluation",
+    "question_id": "Temukan nama pengelola dan distrik toko yang jumlah produknya paling banyak.",
+    "question_en": "Find the manager name and district of the shop whose number of products is the largest.",
+    "query_final": "SELECT manager_name ,  district FROM shop ORDER BY number_products DESC LIMIT 1",
+    "status": "eval"
+  },
+  {
+    "row_id": "dev_00276",
+    "source_split": "dev",
+    "db_id": "employee_hire_evaluation",
+    "question_id": "Produk nomor toko manakah yang di atas rata-rata? Beri aku nama tokonya.",
+    "question_en": "Which shops' number products is above the average? Give me the shop names.",
+    "query_final": "SELECT name FROM shop WHERE number_products  >  (SELECT avg(number_products) FROM shop)",
+    "status": "eval"
+  },
+  {
+    "row_id": "dev_00385",
+    "source_split": "dev",
+    "db_id": "course_teach",
+    "question_id": "Berapa umur dan kampung halaman guru?",
+    "question_en": "What are the age and hometown of teachers?",
+    "query_final": "SELECT Age ,  Hometown FROM teacher",
+    "status": "eval"
+  },
+  {
+    "row_id": "dev_00466",
+    "source_split": "dev",
+    "db_id": "wta_1",
+    "question_id": "Siapa nama pemenang dengan poin peringkat terbanyak yang mengikuti turnamen Australia Terbuka?",
+    "question_en": "What is the name of the winner with the most rank points who participated in the Australian Open tournament?",
+    "query_final": "SELECT winner_name FROM matches WHERE tourney_name  =  'Australian Open' ORDER BY winner_rank_points DESC LIMIT 1",
+    "status": "eval"
+  },
+  {
+    "row_id": "dev_00536",
+    "source_split": "dev",
+    "db_id": "student_transcripts_tracking",
+    "question_id": "Apa nama depan, tengah, dan belakang setiap orang yang terdaftar dalam program Sarjana?",
+    "question_en": "What are the first, middle, and last names for everybody enrolled in a Bachelors program?",
+    "query_final": "SELECT DISTINCT T1.first_name ,  T1.middle_name ,  T1.last_name FROM Students AS T1 JOIN Student_Enrolment AS T2 ON T1.student_id  =  T2.student_id JOIN Degree_Programs AS T3 ON T2.degree_program_id  =  T3.degree_program_id WHERE T3.degree_summary_name  =  'Bachelor'",
+    "status": "eval"
+  },
+  {
+    "row_id": "dev_00538",
+    "source_split": "dev",
+    "db_id": "student_transcripts_tracking",
+    "question_id": "Apa nama ringkasan gelar yang memiliki jumlah siswa terdaftar terbanyak?",
+    "question_en": "What is the degree summary name that has the most number of students enrolled?",
+    "query_final": "SELECT T1.degree_summary_name FROM Degree_Programs AS T1 JOIN Student_Enrolment AS T2 ON T1.degree_program_id  =  T2.degree_program_id GROUP BY T1.degree_summary_name ORDER BY count(*) DESC LIMIT 1",
+    "status": "eval"
+  },
+  {
+    "row_id": "dev_00633",
+    "source_split": "dev",
+    "db_id": "tvshow",
+    "question_id": "saluran TV negara mana yang memutar kartun yang ditulis oleh Todd Casey?",
+    "question_en": "which countries' tv channels are playing some cartoon written by Todd Casey?",
+    "query_final": "SELECT T1.country FROM TV_Channel AS T1 JOIN cartoon AS T2 ON T1.id = T2.Channel WHERE T2.written_by  =  'Todd Casey'",
+    "status": "eval"
+  },
+  {
+    "row_id": "dev_00800",
+    "source_split": "dev",
+    "db_id": "world_1",
+    "question_id": "Apa saja nama dan wilayah negara yang menduduki 5 besar wilayah terluas?",
+    "question_en": "What are the names and areas of countries with the top 5 largest area?",
+    "query_final": "SELECT Name ,  SurfaceArea FROM country ORDER BY SurfaceArea DESC LIMIT 5",
+    "status": "eval"
+  },
+  {
+    "row_id": "dev_00995",
+    "source_split": "dev",
+    "db_id": "dog_kennels",
+    "question_id": "Apa email, telepon seluler, dan telepon rumah masing-masing profesional?",
+    "question_en": "What are the email, cell phone and home phone of each professional?",
+    "query_final": "SELECT email_address ,  cell_number ,  home_phone FROM professionals",
+    "status": "eval"
+  },
+  {
+    "row_id": "dev_01015",
+    "source_split": "dev",
+    "db_id": "singer",
+    "question_id": "Apa kewarganegaraan penyanyi yang paling umum?",
+    "question_en": "What is the most common singer citizenship ?",
+    "query_final": "select citizenship from singer group by citizenship order by count(*) desc limit 1",
+    "status": "eval"
+  }
+]

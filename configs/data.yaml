@@ -3,6 +3,7 @@ dataset_version: "v1"
 
 paths:
   raw_dir: "data/raw"
+  validated_dir: "data/validated"
   processed_dir: "data/processed"
   manifest_path: "data/manifest.json"
   sqlite_dir: "data/raw/spider/database"
@@ -11,10 +12,15 @@ paths:
 idspider:
   dataverse_base_url: "https://dataverse.harvard.edu"
   doi: "doi:10.7910/DVN/C5AO0A"
+  fallback_idspider_zip_url: "https://github.com/mfazrinizar/mfazrinizar/releases/download/1.0.0/train-validation-question-idspider.zip"
+  fallback_spider_questions_zip_url: "https://github.com/mfazrinizar/mfazrinizar/releases/download/1.0.0/train-validation-question-spider.zip"
 
 spider:
   hf_databases_repo: "HAL-9001/spider-databases"
   official_github_repo: "taoyds/spider"
+  spider_zip_urls:
+    - "https://github.com/mfazrinizar/mfazrinizar/releases/download/1.0.0/spider.zip"
+    - "https://huggingface.co/datasets/HAL-9001/spider-databases/resolve/main/spider_data.zip"
 
 split:
   val_ratio: 0.10
