@@ -1,0 +1,37 @@
+# Data & local artifacts (PRD §9.2)
+data/
+dist/
+outputs/
+checkpoints/
+mlruns/
+mlartifacts/
+wandb/
+*.sqlite
+*.sqlite3
+*.db
+*.parquet
+*.tar.gz
+*.zip
+
+# Python & tooling caches
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Secrets & environment files (PRD §6: never commit tokens)
+.env
+.env.*
+!.env.example
+
+# Jupyter & OS
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,35 @@
+seed: 42
+run_name: "grpo-v1"
+max_prompt_length: 3072
+max_completion_length: 1024
+use_vllm: true
+
+training:
+  num_generations: 8
+  learning_rate: 2.0e-6
+  temperature: 1.0
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 8
+  num_train_epochs: 1
+  weight_decay: 0.01
+  warmup_ratio: 0.05
+  lr_scheduler_type: "cosine"
+  optim: "adamw_8bit"
+  save_steps: 50
+  eval_steps: 50
+  logging_steps: 5
+  early_stopping_val_drops: 3
+
+rewards:
+  exact_match: 1.0
+  executable_wrong: 0.1
+  invalid_or_error: 0.0
+
+colab:
+  primary_gpu: "A100"
+  fallback_gpu: "L4"
+
+tracking:
+  backend: "mlflow"
+  tracking_uri: "mlruns"
+  experiment_name: "text2sql-id-grpo"

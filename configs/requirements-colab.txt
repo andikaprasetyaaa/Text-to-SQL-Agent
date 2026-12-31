@@ -1,0 +1,12 @@
+# GPU training dependencies installed inside Google Colab Linux CUDA runtime
+# by scripts/colab/bootstrap.py (on top of Colab's preinstalled CUDA PyTorch).
+# Exact installed versions are captured in Colab logs and run artifacts.
+unsloth
+unsloth_zoo
+trl
+transformers
+peft
+accelerate
+datasets
+bitsandbytes
+vllm

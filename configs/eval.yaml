@@ -1,0 +1,19 @@
+seed: 42
+
+executor:
+  timeout_seconds: 5.0
+  max_rows: 1000
+  max_workers: 4
+
+comparison:
+  float_tolerance: 1.0e-6
+
+evaluation:
+  bootstrap_resamples: 2000
+  confidence_level: 0.95
+  error_analysis_min_failures: 100
+  reload_verification_samples: 20
+  ood_eval_questions: 50
+
+agent:
+  max_repair_attempts: 2
